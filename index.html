@@ -102,10 +102,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 'use strict';
 const T=THREE,$=id=>document.getElementById(id);
 T.MeshToonMaterial=function(p){p=Object.assign({},p);delete p.gradientMap;p.roughness=p.roughness??.72;p.metalness=0;return new T.MeshStandardMaterial(p)};
-const INK=0x152642,LANES=[-3.2,0,3.2],LAKE_START=228,LAKE_END=310,AB0=316,AB1=383,CAVE0=334,CH0=347,CH1=374,CEND=377,LIFT0=417,LIFT1=451,UT0=803,UT1=875,SB0=1135,SB1=1202,DR0=1260,HILL0=491,HILL1=609,PAL0=649,PAL1=685,PERSONA=725,INS0=0,INS1=0,COMP0=-999,COMP1=-999,BR0=915,BR1=947,RAMP0=987,RAMP1=1003,COL0=1810,COL1=1854,GUN0=1894,WALL_D=1934,PROTO0=1974,PROTO1=2026,TEXT0=2066,AL_D=2118,GOAL=2178,TYP=[146,162,178],CD=[192,204,216],CSILL=1.3,CWT=7.0,CWH=9.2,GRAV=38,JV=14.5,AIR=2*JV/GRAV;
+const INK=0x152642,LANES=[-3.2,0,3.2],LAKE_START=228,LAKE_END=310,AB0=316,AB1=383,CAVE0=334,CH0=347,CH1=374,CEND=377,LIFT0=417,LIFT1=451,UT0=803,UT1=875,SB0=1135,SB1=1202,DR0=1260,HILL0=491,HILL1=609,PAL0=649,PAL1=685,PERSONA=725,INS0=0,INS1=0,COMP0=-999,COMP1=-999,BR0=915,BR1=947,RAMP0=987,RAMP1=1003,COL0=1810,COL1=1854,GUN0=1894,WALL_D=1934,PROTO0=1974,PROTO1=2026,TEXT0=2066,AL_D=2118,GOAL=2178,TYP=[146,162,178],CD=[190,214],CSILL=1.3,CWT=7.0,CWH=9.2,GRAV=38,JV=14.5,AIR=2*JV/GRAV;
 const speedAt=q=>13+Math.min(1,q/GOAL)*7;
 const PADJ=17,PADV=[21,21,21,21],PADH=[3,7,11,15],SPM=16,MH=19,PADC=[],PADL=6;let MP0=0;{let p=DR0+40;for(let k=0;k<4;k++){PADC.push(p);const h1=k<3?PADH[k+1]:MH,v=PADV[k],a=GRAV/2,tt=(v+Math.sqrt(v*v-4*a*(h1-PADH[k])))/(2*a);if(k<3)p+=SPM*tt;else MP0=p+SPM*tt-8}}
-const MP1=MP0+40,MP2=MP1+36;
+const MP1=MP0+40,MP2=MP1+36,SL0=MP0+3,SL1=MP2+8;
 const GBA=MP2+206+70,GB=[GBA+8,GBA+24,GBA+40],GBE=GBA+48,GBX=[-3.2,3.2],GBQ=[{q:'Find the real Home icon.',g:'home',b:'homeModel'},{q:'Find the real Delete icon.',g:'trash',b:'bucket'},{q:'Find the real Notification icon.',g:'bell',b:'drum'}];
 const LW=[MP2+66,MP2+136,MP2+206],LWA=[1,0,2],LWQ=[{q:'More choices make people decide slower.',o:['Fitts\'s Law','Hick\'s Law','Newton\'s 3rd Law'],a:'Hick\'s Law'},{q:'Big and near buttons are easy to tap.',o:['Fitts\'s Law','Newton\'s 1st Law','Hick\'s Law'],a:'Fitts\'s Law'},{q:'People expect your site to work like other sites.',o:['Newton\'s 2nd Law','Miller\'s Law','Jakob\'s Law'],a:'Jakob\'s Law'}];
 const BOT=/bot/.test(location.hash);
@@ -459,14 +459,15 @@ function boardUpdate(dt){const S=santa;
    else if(d>=PK2-.3&&Z.pk2L===o.lane)vis=false;
    o.g.visible=vis;if(vis){o.b.position.y=.45+Math.sin(t*3+i)*.09;o.b.rotation.y=Math.sin(t*1.5+i)*.3;o.ring.scale.setScalar(1+.07*Math.sin(t*4+i))}});
   if(on&&!Z.rideOn){const pk=d<PK2-10?PK1:PK2,nat=d-pk>=-.6&&d-pk<4;
-   if(nat){Z.rk=.05;sfx.jump&&sfx.jump();flashScr('#ffd23f');shake=.12;pop(x,.6,-d,24,1,.85,.2,4);say('Skateboard!','Faster. Fly up, speed down',2200)}else Z.rk=1}
+   if(nat){Z.rk=.05;sfx.jump&&sfx.jump();flashScr('#ffd23f');shake=.12;Z.mt=.7;pop(x,.6,-d,24,1,.85,.2,4);say('Skateboard!','Faster. Fly up, speed down',2200)}else Z.rk=1}
   if(!on&&Z.rideOn){const nat=(d>=RE1&&d<RE1+4)||(d>=RE2&&d<RE2+4);
    if(nat&&Z.rk>.5){pop(x,.6,-d,26,.6,.85,1,4);sfx.land&&sfx.land();
     const fb=makeBoard(false);fb.position.set(x,y+gy,-d);scene.add(fb);Z.fly={g:fb,t:0,x:x}}
    else Z.rk=0}
   if(Z.rk>.4&&st==='play'&&!air){Z.spr=(Z.spr||0)+dt*30;while(Z.spr>1){Z.spr--;emit(x+rnd(-.9,.9),gy+.3,-d+rnd(1.6,2.4),rnd(-.8,.8),rnd(.8,2.2),rnd(.5,2),rnd(.25,.45),.85,.93,1)}}
-  Z.rideOn=on;Z.rk+=((on?1:0)-Z.rk)*Math.min(1,dt*(on?6:5));if(!on&&Z.rk<.02)Z.rk=0;
-  S.board.visible=Z.rk>.03;S.board.scale.setScalar(Math.max(.01,Z.rk)*1.15);
+  if(Z.rk>.6&&st==='play'&&!air&&curSp>15&&Math.random()<dt*16)emit(x+rnd(-.4,.4),gy+.35,-d+rnd(.2,1.8),0,.3,rnd(2,5),rnd(.2,.35),.45,.9,1);
+Z.rideOn=on;Z.rk+=((on?1:0)-Z.rk)*Math.min(1,dt*(on?6:5));if(!on&&Z.rk<.02)Z.rk=0;
+  S.board.visible=Z.rk>.03;S.board.scale.setScalar(Math.max(.01,Z.rk)*1.15*(Z.mt>0?1+.25*Math.sin(Math.PI*(1-Z.mt/.7)):1));
   if(Z.fly){const f=Z.fly;f.t+=dt;f.g.position.y+=(6-f.t*8)*dt;f.g.position.x+=1.2*dt;f.g.position.z-=curSp*dt*.6;f.g.rotation.z+=dt*7;f.g.rotation.y+=dt*3;f.g.scale.setScalar(Math.max(.01,1-f.t*.9));if(f.t>1.1){scene.remove(f.g);Z.fly=null}}}
 function animSanta(dt){boardUpdate(dt);
   const S=santa,A=(st==='play'||st==='cine')?1:.35,spd=st==='play'?speedAt(d):8;
@@ -514,7 +515,7 @@ function animSanta(dt){boardUpdate(dt);
    S.head.rotation.z=Q*.2;S.sack.rotation.z+=Q*.14;S.body.position.x=-Q*.05}
   if(Z.rk>.01){const k=Z.rk,L=(a,b)=>a+(b-a)*k,Q=Z.vq||0,flyC=!!(cine&&cine.type==='fly');
    const u=air&&!flyC?Math.max(0,Math.min(1,airT/Math.max(.2,airDur))):0,sm=(a,b,v)=>{const q=Math.max(0,Math.min(1,(v-a)/(b-a)));return q*q*(3-2*q)};
-   let cr;if(flyC||Z.liftPose)cr=1.05;else if(air)cr=.3+.85*sm(0,.28,u)*(1-sm(.7,.98,u));else cr=.62+Math.sin(t*2.4)*.04+Math.sin(t*7.3)*.025*Math.min(1,curSp/14);
+   let cr;if(flyC||Z.liftPose)cr=1.05;else if(air)cr=.3+.85*sm(0,.28,u)*(1-sm(.7,.98,u));else cr=.62+Math.sin(t*2.4)*.04+Math.sin(t*7.3)*.025*Math.min(1,curSp/14)+(landT<.5?Math.exp(-9*landT)*.32:0);
    S.lean.rotation.y=L(S.lean.rotation.y,-1.1+(air?Math.sin(t*3)*.05:0));S.lean.rotation.x=L(S.lean.rotation.x,-.1-(air?(u<.5?-.06:.1):0));
    const ax0=.5*cr+.1,ax1=.38*cr,az=.34+(air?.06*cr:0),k0=-.7*cr-.1,k1=-.62*cr;
    S.legs[0].rotation.set(L(S.legs[0].rotation.x,ax0),0,L(S.legs[0].rotation.z,-az));S.legs[1].rotation.set(L(S.legs[1].rotation.x,ax1),0,L(S.legs[1].rotation.z,az));
@@ -523,6 +524,7 @@ function animSanta(dt){boardUpdate(dt);
    const vt=(ax,kn)=>Math.cos(az)*(.42*Math.cos(ax)+.53*Math.cos(ax+kn));
    S.body.position.y=L(S.body.position.y,-.56+Math.max(vt(ax0,k0),vt(ax1,k1))+Math.sin(t*3)*.01);
    S.body.position.z=k*.25;
+if(Z.mt>0){Z.mt-=dt;S.body.position.y+=Math.sin(Math.PI*Math.max(0,Math.min(1,1-Z.mt/.7)))*.6*k}
    const wide=air?.22:0,fl=Math.sin(t*9)*(air?.1:.03);
    S.armB.rotation.set(L(S.armB.rotation.x,-.15+Math.sin(t*3)*.05+(air?-.25:0)),0,L(S.armB.rotation.z,-1.25-wide+Q*.2+fl));S.armF.rotation.set(L(S.armF.rotation.x,.1+(air?.2:0)),0,L(S.armF.rotation.z,1.15+wide+Q*.2-fl));
    S.elbows[0].rotation.x=L(S.elbows[0].rotation.x,air?.15:.3);S.elbows[1].rotation.x=L(S.elbows[1].rotation.x,air?.1:.25);
@@ -531,8 +533,19 @@ function animSanta(dt){boardUpdate(dt);
    const bp=air&&!flyC?Math.max(-.5,Math.min(.6,Math.atan2(vy,Math.max(6,curSp))*.75))+Math.exp(-airT*10)*.35:(flyC?Math.max(-.4,Math.min(.5,Math.atan2(vy,curSp)*.6)):0);
    const rock=landT<.6?Math.exp(-8*landT)*Math.cos(20*landT)*.14:0;
    Z.bp=(Z.bp||0)+(bp+rock-(Z.bp||0))*Math.min(1,dt*(air?14:20));S.board.rotation.x=Z.bp;
-   S.board.rotation.z=(air?Math.sin(t*4)*.05:0)}
+   S.board.rotation.z=(air?Math.sin(t*4)*.05:Math.sin(t*33)*.012*Math.min(1,curSp/16)+Q*.12);S.board.rotation.y=-Q*.28+(Z.mt>0?Z.mt/.7*1.4:0)}
   else S.body.position.z=0;
+   {const want=(st==='play'&&!air&&d>=SL0&&d<SL1)?1:0;Z.sl=(Z.sl||0)+(want-(Z.sl||0))*Math.min(1,dt*(want?7:6));if(!want&&Z.sl<.01)Z.sl=0;
+    if(Z.sl>0){const k=Z.sl,L=(a,b)=>a+(b-a)*k,Q=Z.vq||0,w=Math.sin(t*5)*.04;
+     S.lean.rotation.x=L(S.lean.rotation.x,.5+w);S.lean.rotation.y=L(S.lean.rotation.y,-Q*.3);
+     S.legs[0].rotation.set(L(S.legs[0].rotation.x,1.3),0,L(S.legs[0].rotation.z,-.16+Q*.1));S.legs[1].rotation.set(L(S.legs[1].rotation.x,1.2),0,L(S.legs[1].rotation.z,.16+Q*.1));
+     S.knees[0].rotation.x=L(S.knees[0].rotation.x,-.25);S.knees[1].rotation.x=L(S.knees[1].rotation.x,-.35);
+     S.legs.forEach(l=>l.position.y=.98);
+     S.body.position.y=L(S.body.position.y,-.78);
+     S.armF.rotation.set(L(S.armF.rotation.x,.3),0,L(S.armF.rotation.z,1.0+Q*.2));S.armB.rotation.set(L(S.armB.rotation.x,.3),0,L(S.armB.rotation.z,-1.0+Q*.2));
+     S.elbows.forEach(e=>e.rotation.x=L(e.rotation.x,.25));
+     S.head.rotation.x=L(S.head.rotation.x,-.25);
+     if(k>.5){Z.ssp=(Z.ssp||0)+dt*70;while(Z.ssp>1){Z.ssp--;const sd=Math.random()<.5?-1:1;emit(x+sd*rnd(.3,.9),gy+.2,-d+rnd(.8,1.6),sd*rnd(1,3),rnd(.8,2.4),rnd(1,3),rnd(.3,.55),.92,.97,1)}}}}
   if(S.scarfTail)S.scarfTail.rotation.x=.35+Math.sin(t*11)*.22*A+af*.3;
   S.flap.rotation.x=.3+Math.sin(t*14)*.22*A+af*.4;
   S.frill.forEach((f,i)=>{f.rotation.z=Math.sin(t*11+i*1.7)*.35*A;f.rotation.x=Math.sin(t*9+i)*.25*A});
@@ -1149,7 +1162,7 @@ function zonesUpdate(dt){
 }
 // ---------- game flow ----------
 let airDur=AIR;
-function jump(){if(st!=='play'||air||falling)return;let v=JV;if(Z.rk>.5)v=JV*(d>HILL0-4&&d<HILL1?1.4:1.15);if(d>PADC[0]-28&&d<PADC[0]-2)v=PADJ;
+function jump(){if(st!=='play'||air||falling)return;let v=JV;if(Z.rk>.5){v=JV*(d>HILL0-4&&d<HILL1?1.4:1.15);pop(x,gy+.3,-d,14,.7,.9,1,3)}if(d>PADC[0]-28&&d<PADC[0]-2)v=PADJ;
   if(d>=LAKE_START-6&&d<LAKE_END+4){const sp=speedAt(d);let b=null;for(const s of segs){if(s.z0>d+.3&&(s.type==='node'||(s.type==='tile'&&Math.abs(x-LANES[s.lane])<1.7))&&(!b||s.z0<b.z0))b=s}
     if(!b){let bl=null,bd=99;for(const s of segs){if(s.type==='tile'&&s.z0>d+.3&&s.z0<d+16){const dl=Math.abs(LANES[s.lane]-x);if(s.z0<d+16&&(dl<bd-.01||(Math.abs(dl-bd)<.01&&s.z0<bl.z0))){bd=dl;bl=s}}}
       if(bl){b=bl;lane=bl.lane}}
@@ -1234,14 +1247,14 @@ function update(dt){
     const sl=(baseY(d+1.2)-baseY(d-1.2))/2.4;sp*=1-clamp(sl,-.6,.6)*(sl<0?.35+.6*Z.rk:.35);sp*=1+.32*Z.rk;if(d>RAMP0-8&&d<RAMP1)sp*=1.12;if(boostT>0){boostT-=dt;sp*=boostM}
     if(Z.abT>0||Z.brFT>0)sp=0;sp=gbSp(dt,sp);if(st==='play'&&Z.lawQ<3&&d>LW[0]-60&&d<LW[2]+6)sp=Math.min(sp,6.5);if(Z.nStar>=5&&d>SB0-4&&d<SB1+4)sp=13;if(Z.nStar<5&&d>SB0-13&&d<SB0+2)sp=Math.min(sp,Math.max(0,(SB0-6-d)*3.2));if(wallHP>0&&d>WALL_D-6)sp=Math.min(sp,Math.max(0,(WALL_D-5.6-d)*3.2));if(!alShot&&d>AL_D-16)sp=Math.min(sp,Math.max(0,(AL_D-9-d)*3.2));
     if(st==='play'&&!Z.doorOk&&!Z.dPick&&d>DR0-26&&d<DR0-4){sp=0;Z.dqT=(Z.dqT||0)+dt;if(Z.dqT>.8&&!Z.dqOn){Z.dqOn=true;paused=true;$('doorQ').classList.add('on');if(BOT)setTimeout(()=>{const b=$('dqL');b&&b.click()},500)}}
-    if(Z.gbHop)sp=Z.gbHop.v;const inMoon=d>=PADC[0]-26&&d<=MP2+3;if(inMoon)sp=d>MP1?17:SPM;curSp=sp;d+=sp*dt;const gOld=gy;gy=baseY(d)+gyDisc;if(st==='play'&&!Z.pad[0]&&d>=PADC[0]-PADL/2-1&&d<=PADC[0]+PADL/2&&gy>gOld+.5&&(air?ya:gOld+y)<gy-.35){moonFail();gy=baseY(d)+gyDisc}
+    if(Z.gbHop)sp=Z.gbHop.v;const inMoon=d>=PADC[0]-26&&d<=MP2+3;if(inMoon)sp=d>MP1?20:(d>SL0?17:SPM);curSp=sp;d+=sp*dt;const gOld=gy;gy=baseY(d)+gyDisc;if(st==='play'&&!Z.pad[0]&&d>=PADC[0]-PADL/2-1&&d<=PADC[0]+PADL/2&&gy>gOld+.5&&(air?ya:gOld+y)<gy-.35){moonFail();gy=baseY(d)+gyDisc}
     pitch=air?Math.atan2(vy,sp)*.3:Math.atan(clamp(sl,-.6,.6))*.9;
     if(!air&&st==='play'){if(gy<gOld-.3&&slopeV>2.5){vy=slopeV*(1+.55*Z.rk)+3*Z.rk;ya=gOld;airT=0;airDur=2*vy/GRAV;air=true;sfx.jump();shake=.15}else slopeV+=((gy-gOld)/Math.max(dt,.001)-slopeV)*.7}else slopeV=0;
     {const w=17,n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;let v=Z.vx||0;for(let i=0;i<n;i++){v+=((LANES[lane]-x)*w*w-v*2*w)*h;x+=v*h}Z.vx=v}
     if(air){airT+=dt;vy-=GRAV*dt;ya+=vy*dt;y=ya-gy;const kk=(y<=0&&st==='play')?PADC.findIndex((c,k)=>!Z.pad[k]&&d>=c-PADL/2&&d<=c+PADL/2&&Math.abs(gy-PADH[k])<.05):-1;if(kk>=0){y=0;Z.pad[kk]=true;padBounce(kk)}else if(y<=0){y=0;vy=0;air=false;sfx.land();landFX();if(Z.fall>=0&&d>PITS[Z.fall][0]&&d<PITS[Z.fall][1]+.5){Z.fall=-1;Z.hop=true;vy=GRAV*1.12/2;ya=gy;airDur=2*vy/GRAV;airT=0;air=true;sfx.jump();shake=.3;for(let i=0;i<22;i++)emit(x+rnd(-1,1),gy+.2,-d,rnd(-4,4),rnd(2,7),rnd(-2,3),.8,1,1,1)}else if(Z.hop){Z.hop=false;Z.spin=false}for(let i=0;i<10;i++)emit(x+rnd(-.5,.5),.1,-d,rnd(-3,3),rnd(1,4),rnd(0,4),.6,1,1,1)}}
     if(st==='play'&&!air&&d>=PADC[0]-3&&d<=MP0){for(let k=1;k<4;k++){if(!Z.pad[k]&&d>=PADC[k]-.3&&d<=PADC[k]+PADL/2&&Math.abs(gy-PADH[k])<.05){Z.pad[k]=true;padBounce(k);break}}}
     if(st==='play'){for(let k=1;k<4;k++){if(!Z.pad[k]&&d>PADC[k]+PADL/2+.4&&d<PADC[k]+PADL/2+2.5){moonFail();break}}if(d>=MP0-.6&&d<MP0+.8&&y+gy<MH-1.3)moonFail()}
-    if(st==='play'&&!Z.moonSaid&&!air&&d>MP0+2&&d<MP1){Z.moonSaid=true;sfx.coin&&sfx.coin();flashScr('#cfd8ff');say('You made it!','Keep going straight',2200)}
+    if(st==='play'&&!Z.moonSaid&&!air&&d>MP0+2&&d<MP1){Z.moonSaid=true;sfx.coin&&sfx.coin();flashScr('#cfd8ff');say('You made it!','Now Santa slides down',2400)}
     if(st==='play'&&!Z.doorOk&&d>DR0-6.5&&d<DR0+1.2){
       if(lane===1){const e=x<0?0:2;setLane(e);shake=.35;sfx.hit&&sfx.hit();if(t-Z.errT>1.5){Z.errT=t;say('Pick a door','The middle is a wall',1700)}}
       else if(d>DR0-2.4){if(Z.badSide===undefined)Z.badSide=lane;
