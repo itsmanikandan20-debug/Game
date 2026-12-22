@@ -348,16 +348,20 @@ const webTex=canvasTex(440,330,(c,w,h)=>{
   for(let k=0;k<3;k++){const x=16+k*140,y=158,a=124;rr(x,y,a,162,12,'#fff','#1d1a18');rr(x+8,y+8,a-16,78,8,col[k]);c.fillStyle=ac[k];if(k===0){rr(x+36,y+26,52,44,8,ac[k],'#1d1a18')}else if(k===1){c.beginPath();c.arc(x+62,y+47,26,0,7);c.fill();c.strokeStyle='#1d1a18';c.lineWidth=3;c.stroke()}else{c.beginPath();c.moveTo(x+34,y+72);c.lineTo(x+62,y+22);c.lineTo(x+90,y+72);c.closePath();c.fill();c.strokeStyle='#1d1a18';c.lineWidth=3;c.stroke()}
    rr(x+10,y+96,70,8,4,'#9aa5b8');c.fillStyle='#1d1a18';c.font='800 20px Inter,Arial,sans-serif';c.fillText(pr[k],x+10,y+122);rr(x+10,y+134,a-20,20,10,'#5cb946','#1d1a18');c.fillStyle='#fff';c.font='800 12px Inter,Arial,sans-serif';c.textAlign='center';c.fillText('Add to cart',x+a/2,y+144);c.textAlign='left'}
   c.strokeStyle='#1d1a18';c.lineWidth=5;c.strokeRect(2,2,w-4,h-4)});
+function makeBoard(){const g=new T.Group(),BL=toon(C.blue),YL=toon(C.yellow),CR=toon(0xf3f6fa),DK=toon(0x2b2522);
+  const ex=(w,h,r,dp)=>new T.ExtrudeGeometry(rrShape(w,h,r),{depth:dp,bevelEnabled:true,bevelThickness:.025,bevelSize:.025,bevelSegments:2,curveSegments:8});
+  const deck=new T.Mesh(ex(.9,1.9,.4,.07),BL);deck.rotation.x=-Math.PI/2;deck.position.y=.3;g.add(deck);
+  for(const sz of[-1,1]){const tp=new T.Group();tp.position.set(0,.33,sz*.98);tp.rotation.x=-sz*.42;const m=new T.Mesh(ex(.9,.55,.26,.07),BL);m.rotation.x=-Math.PI/2;tp.add(m);g.add(tp)}
+  const st=new T.Mesh(new T.BoxGeometry(.14,.02,1.9),YL);st.position.y=.405;g.add(st);
+  for(const sz of[-1,1]){const tr=new T.Mesh(new T.BoxGeometry(.7,.06,.14),DK);tr.position.set(0,.26,sz*.62);g.add(tr);
+   for(const sx of[-1,1]){const w=new T.Mesh(new T.CylinderGeometry(.16,.16,.14,16),CR);w.rotation.z=Math.PI/2;w.position.set(sx*.4,.17,sz*.62);g.add(w);
+    const hub=new T.Mesh(new T.CylinderGeometry(.07,.07,.16,10),YL);hub.rotation.z=Math.PI/2;hub.position.copy(w.position);g.add(hub)}}
+  return g}
 function buildSanta(){
   const S={},RED=toon(C.red),CRM=toon(C.cream),SKIN=toon(C.skin),BLK=toon(C.black),GRN=toon(C.green),GOLD=toon(C.yellow);
   const root=new T.Group(),lift=new T.Group(),lean=new T.Group();root.add(lift);lift.add(lean);Object.assign(S,{root,lift,lean});
   const sh=new T.Mesh(new T.CircleGeometry(1.2,20),new T.MeshBasicMaterial({color:0x6f93ad,transparent:true,opacity:.38,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.03;root.add(sh);S.shadow=sh;
-  // snow board: no wheels, tips curled up
-  const board=new T.Group();board.position.y=.16;board.visible=false;lean.add(board);S.board=board;
-  M(new T.BoxGeometry(1,.11,2.3),toon(C.blue),.035,board);
-  for(const sz of[-1,1]){const tip=M(new T.BoxGeometry(1,.11,.5),toon(C.blue),.035,board);tip.position.set(0,.09,sz*1.2);tip.rotation.x=-sz*.38}
-  const stripe=new T.Mesh(new T.BoxGeometry(.18,.02,2.1),toon(C.yellow));stripe.position.y=.07;board.add(stripe);
-  for(const sx of[-1,1]){const b=M(new T.BoxGeometry(.34,.12,.3),BLK,.025,board);b.position.set(sx*.24,.1,0)}
+  const board=makeBoard();board.visible=false;lift.add(board);S.board=board;
   const body=new T.Group();body.position.y=.2;lean.add(body);S.body=body;
   S.legs=[];S.knees=[];
   {const SOLE=toon(0x2b2522),BOOT=toon(0x1d1a18);
@@ -411,8 +415,8 @@ function buildSanta(){
   const cord=M(new T.TorusGeometry(.62,.06,8,22),GOLD,.025,sack);cord.position.y=.88;cord.rotation.x=Math.PI/2;
   S.frill=[-1,0,1].map(i=>{const f=M(new T.ConeGeometry(.15,.5,6),GRN,.03,sack);f.position.set(i*.34,1.36,-.42);return f});
   const blk=new T.MeshToonMaterial({color:0x1d1a18,gradientMap:grad});
-  const phone=M(new T.BoxGeometry(.56,1.0,.1),[blk,blk,blk,blk,new T.MeshBasicMaterial({map:phoneTex}),blk],.03,sack);phone.position.set(-.4,1.12,.3);phone.rotation.set(-.16,0,.24);S.phone=phone;
-  const web=M(new T.BoxGeometry(1.1,.82,.1),[CRM,CRM,CRM,CRM,new T.MeshBasicMaterial({map:webTex}),CRM],.03,sack);web.position.set(.42,1.04,.18);web.rotation.set(-.14,0,-.22);S.web=web;
+  const phone=M(new T.BoxGeometry(.44,.8,.08),[blk,blk,blk,blk,new T.MeshBasicMaterial({map:phoneTex}),blk],.03,sack);phone.position.set(-.26,1.08,.2);phone.rotation.set(-.1,0,.1);S.phone=phone;
+  const web=M(new T.BoxGeometry(.82,.62,.08),[CRM,CRM,CRM,CRM,new T.MeshBasicMaterial({map:webTex}),CRM],.03,sack);web.position.set(.22,1.0,.04);web.rotation.set(-.1,0,-.1);S.web=web;
     {const RB=toon(0xd6432c);const r1=M(new T.BoxGeometry(.16,1.15,.05),RB,.02,sack);r1.position.set(0,.1,.66);const r2=M(new T.BoxGeometry(1.0,.16,.05),RB,.02,sack);r2.position.set(0,.1,.66);
    for(const sx of[-1,1]){const lp=M(new T.SphereGeometry(.2,10,8),RB,.02,sack);lp.scale.set(1.4,.8,.6);lp.position.set(sx*.22,.12,.7);lp.rotation.z=sx*.5}
    const kn=M(new T.SphereGeometry(.1,8,6),RB,.02,sack);kn.position.set(0,.1,.72)}
@@ -440,11 +444,27 @@ const rxTex={};function rxFace(kind){if(rxTex[kind])return rxTex[kind];
    else{c.fillStyle=K;[-34,34].forEach(xx=>{c.beginPath();c.arc(xx,6,9,0,7);c.fill()});c.beginPath();c.arc(0,84,24,Math.PI+.3,-.3);c.stroke()}}
  })}
 function react(kind){RX.t=2.2;RX.k=kind;if(!RX.m){RX.m=new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false}));RX.m.renderOrder=20;scene.add(RX.m)}RX.m.material.map=rxFace(kind);RX.m.material.needsUpdate=true;RX.m.visible=true}
-function animSanta(dt){
+function boardUpdate(dt){const S=santa;
+  const on=(st==='play'||st==='cine')&&rideAt(d);
+  if(d>=PK2-.3&&Z.pk2L==null)Z.pk2L=lane;if(d<PK2-3)Z.pk2L=null;
+  Z.pk.forEach((o,i)=>{const near=Math.abs(d-o.dd)<95;let vis=near&&(st==='play'||st==='cine'||st==='menu');
+   if(o.set===1){if(d>=PK1-.3)vis=false;else if(d>PK1-18)o.g.position.x+=(LANES[lane]-o.g.position.x)*Math.min(1,dt*4)}
+   else if(d>=PK2-.3&&Z.pk2L===o.lane)vis=false;
+   o.g.visible=vis;if(vis){o.b.position.y=.45+Math.sin(t*3+i)*.09;o.b.rotation.y=Math.sin(t*1.5+i)*.3;o.ring.scale.setScalar(1+.07*Math.sin(t*4+i))}});
+  if(on&&!Z.rideOn){const pk=d<PK2-10?PK1:PK2,nat=d-pk>=-.6&&d-pk<4;
+   if(nat){Z.rk=.05;sfx.jump&&sfx.jump();flashScr('#ffd23f');shake=.12;pop(x,.6,-d,24,1,.85,.2,4);say('Skateboard!','Santa hops on and rides',2200)}else Z.rk=1}
+  if(!on&&Z.rideOn){const nat=(d>=RE1&&d<RE1+4)||(d>=RE2&&d<RE2+4);
+   if(nat&&Z.rk>.5){pop(x,.6,-d,26,.6,.85,1,4);sfx.land&&sfx.land();
+    const fb=makeBoard();fb.position.set(x,y+gy,-d);scene.add(fb);Z.fly={g:fb,t:0,x:x}}
+   else Z.rk=0}
+  Z.rideOn=on;Z.rk+=((on?1:0)-Z.rk)*Math.min(1,dt*(on?6:5));if(!on&&Z.rk<.02)Z.rk=0;
+  S.board.visible=Z.rk>.03;S.board.scale.setScalar(Math.max(.01,Z.rk)*1.15);
+  if(Z.fly){const f=Z.fly;f.t+=dt;f.g.position.y+=(6-f.t*8)*dt;f.g.position.x+=1.2*dt;f.g.position.z-=curSp*dt*.6;f.g.rotation.z+=dt*7;f.g.rotation.y+=dt*3;f.g.scale.setScalar(Math.max(.01,1-f.t*.9));if(f.t>1.1){scene.remove(f.g);Z.fly=null}}}
+function animSanta(dt){boardUpdate(dt);
   const S=santa,A=(st==='play'||st==='cine')?1:.35,spd=st==='play'?speedAt(d):8;
   const sway=(LANES[lane]-x);
   const vx=Z.vx||0,vq=Math.max(-1,Math.min(1,vx/12));Z.vq=(Z.vq||0)+(vq-(Z.vq||0))*Math.min(1,dt*14);const Q=Z.vq;
-  S.lean.rotation.z=-Q*.34;S.lean.rotation.y=-Q*.3;S.lean.rotation.x=0;S.lift.rotation.x=0;
+  S.lean.rotation.z=0;S.lift.rotation.z=-Q*.34;S.lean.rotation.y=-Q*.3;S.lean.rotation.x=0;S.lift.rotation.x=0;
   if(RX.t>0){RX.t-=dt;const u=Math.max(0,RX.t),pop=Math.min(1,(2.2-u)*5);
    if(RX.k==='laugh'){S.lean.rotation.x=Math.sin(t*26)*.07-.05;S.lean.position.y=Math.abs(Math.sin(t*13))*.12}
    else{S.lean.rotation.x=.28+(RX.k==='cry'?Math.sin(t*30)*.03:0);S.lean.rotation.y+=RX.k==='cry'?Math.sin(t*24)*.06:0;S.lean.position.y=0}
@@ -484,6 +504,19 @@ function animSanta(dt){
    if(!air&&st==='play'){S.legs[0].rotation.z=Q*.42*(Q>0?.6:1.3);S.legs[1].rotation.z=Q*.42*(Q>0?1.3:.6);S.legs.forEach(l=>l.rotation.x*=1-aq*.5)}
    S.armF.rotation.z+=aq*.45-Q*.3;S.armB.rotation.z+=-aq*.45-Q*.3;
    S.head.rotation.z=Q*.2;S.sack.rotation.z+=Q*.14;S.body.position.x=-Q*.05}
+  if(Z.rk>.01){const k=Z.rk,L=(a,b)=>a+(b-a)*k,cr=(air||Z.liftPose)?1:.62+Math.sin(t*2.4)*.04,Q=Z.vq||0;
+   S.lean.rotation.y=L(S.lean.rotation.y,-1.1);S.lean.rotation.x=L(S.lean.rotation.x,-.1-(air?.04:0));
+   const ax0=.5*cr+.1,ax1=.38*cr,az=.34,k0=-.7*cr-.1,k1=-.62*cr;
+   S.legs[0].rotation.set(L(S.legs[0].rotation.x,ax0),0,L(S.legs[0].rotation.z,-az));S.legs[1].rotation.set(L(S.legs[1].rotation.x,ax1),0,L(S.legs[1].rotation.z,az));
+   S.knees[0].rotation.x=L(S.knees[0].rotation.x,k0);S.knees[1].rotation.x=L(S.knees[1].rotation.x,k1);
+   S.legs.forEach(l=>l.position.y=.98);
+   const vt=(ax,kn)=>Math.cos(az)*(.42*Math.cos(ax)+.53*Math.cos(ax+kn));
+   S.body.position.y=L(S.body.position.y,-.57+Math.max(vt(ax0,k0),vt(ax1,k1))+Math.sin(t*3)*.01);
+   S.body.position.z=k*.25;
+   S.armB.rotation.set(L(S.armB.rotation.x,-.15+Math.sin(t*3)*.05),0,L(S.armB.rotation.z,-1.25+Q*.2));S.armF.rotation.set(L(S.armF.rotation.x,.1),0,L(S.armF.rotation.z,1.15+Q*.2));
+   S.elbows[0].rotation.x=L(S.elbows[0].rotation.x,.3);S.elbows[1].rotation.x=L(S.elbows[1].rotation.x,.25);
+   S.head.rotation.y+=k*.85}
+  else S.body.position.z=0;
   if(S.scarfTail)S.scarfTail.rotation.x=.35+Math.sin(t*11)*.22*A+af*.3;
   S.flap.rotation.x=.3+Math.sin(t*14)*.22*A+af*.4;
   S.frill.forEach((f,i)=>{f.rotation.z=Math.sin(t*11+i*1.7)*.35*A;f.rotation.x=Math.sin(t*9+i)*.25*A});
@@ -803,7 +836,16 @@ function setPal(i,instant){palI=i;const p=PALS[i];tg.hs.setHex(p.hs);tg.hg.setHe
   if(instant){hemi.color.copy(tg.hs);hemi.groundColor.copy(tg.hg);sun.color.copy(tg.sun);scene.fog.color.copy(tg.fog);scene.background.copy(tg.fog);snowMat.color.copy(tg.snow);greenM.color.copy(tg.green);tint.copy(tg.tint)}}
 function animPal(dt){const k=Math.min(1,dt*2.6);hemi.color.lerp(tg.hs,k);hemi.groundColor.lerp(tg.hg,k);sun.color.lerp(tg.sun,k);scene.fog.color.lerp(tg.fog,k);scene.background.lerp(tg.fog,k);snowMat.color.lerp(tg.snow,k);greenM.color.lerp(tg.green,k);tint.lerp(tg.tint,k)}
 // ---- build everything once ----
-const Z={};let rivals=[],tokens=[],sheets=[],shards=[],tiles=[],letters=[],bullets=[],pixBoxes=[],protoMts=[];
+const Z={};
+const PK1=CEND+8,PK2=797,RE1=HILL1,RE2=BR0-8,rideAt=q=>(q>=PK1&&q<RE1)||(q>=PK2&&q<RE2);
+Z.pk=[];
+{const mk=(set,lane,dd)=>{const g=new T.Group(),b=makeBoard();b.scale.setScalar(1.25);b.position.y=.45;g.add(b);
+  const ring=new T.Mesh(new T.TorusGeometry(1.3,.08,8,36),new T.MeshBasicMaterial({color:0xffd23f}));ring.rotation.x=Math.PI/2;ring.position.y=.1;g.add(ring);
+  const gl=new T.Mesh(new T.CircleGeometry(1.7,30),new T.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.38,depthWrite:false,blending:T.AdditiveBlending}));gl.rotation.x=-Math.PI/2;gl.position.y=.05;g.add(gl);
+  g.position.set(LANES[lane],0,-dd);g.visible=false;scene.add(g);shadowize(g);Z.pk.push({g,b,ring,set,lane,dd})};
+ mk(1,1,PK1);for(let l=0;l<3;l++)mk(2,l,PK2)}
+Z.rk=0;Z.rideOn=false;Z.pk2L=null;
+let rivals=[],tokens=[],sheets=[],shards=[],tiles=[],letters=[],bullets=[],pixBoxes=[],protoMts=[];
 function drawPicker(h){const P=Z.pick,c=P.c,w=448,H=P.cv.height,col=new T.Color().setHSL(h,.8,.5),hex='#'+col.getHexString();
   c.clearRect(0,0,w,H);const x0=96,bw=256,y0=18,y1=H-18;
   c.fillStyle='#fff';c.strokeStyle='#1d1a18';c.lineWidth=12;c.beginPath();c.roundRect(x0-14,y0-14,bw+28,y1-y0+28,48);c.fill();c.stroke();
@@ -994,7 +1036,7 @@ function zonesReset(){RX.t=0;if(RX.m)RX.m.visible=false;setPersona(false);const 
 letters.forEach(l=>{l.ib.visible=false;l.phase=0;l.t=0;l.m.visible=false;l.m.scale.setScalar(1)});Z.alSign.visible=true;Z.alSign.rotation.set(0,0,0);
   rivals.forEach(r=>{r.r.visible=false});setPal(0,true);if(Z.nightPts){Z.nightPts.visible=Z.moonS.visible=false;sunG.visible=true;clouds.forEach(c=>c.visible=true)}infoSet('');$('score').classList.remove('on');$('boost').classList.remove('on');$('fire').classList.remove('on');0}
 // ---- per-frame ----
-function zoneBanner(){const B=[[BR0-18,'Paper bridge','Only one sticky paper is real'],[HILL0-18,'Journey map','Fly for happy. Land for sad.'],[PERSONA-16,'User persona','Break the snowmen'],[RAMP0-14,'User insights','Fly through a circle'],[COL0-8,'Colour picker','Colours follow the white ring'],[GUN0-4,'Hi-fi UI','Tap to shoot. 5 shots break it'],[PROTO0-12,'Prototype','Bounce from mountain to mountain'],[TEXT0-12,'Auto layout','Shoot the Auto layout sign'],[SB0-48,'Accessibility','Santa stops. Shoot all 5 balloons to see the stars'],[DR0-34,'Two doors','Pick one door'],[PADC[0]-14,'Buttons','Land on every button. Each jump goes higher']];
+function zoneBanner(){const B=[[PK1-22,'Skateboard','Santa picks it up at the cave end'],[PK2-14,'Skateboard','Pick any board. Santa rides it'],[BR0-18,'Paper bridge','Only one sticky paper is real'],[HILL0-18,'Journey map','Fly for happy. Land for sad.'],[PERSONA-16,'User persona','Break the snowmen'],[RAMP0-14,'User insights','Fly through a circle'],[COL0-8,'Colour picker','Colours follow the white ring'],[GUN0-4,'Hi-fi UI','Tap to shoot. 5 shots break it'],[PROTO0-12,'Prototype','Bounce from mountain to mountain'],[TEXT0-12,'Auto layout','Shoot the Auto layout sign'],[SB0-48,'Accessibility','Santa stops. Shoot all 5 balloons to see the stars'],[DR0-34,'Two doors','Pick one door'],[PADC[0]-14,'Buttons','Land on every button. Each jump goes higher']];
   if(Z.sk!=null){B.forEach((b,i)=>{if(b[0]<Z.sk-5)zoneShown[i]=1});Z.sk=null}
   B.forEach((b,i)=>{if(d>=b[0]&&!zoneShown[i]){zoneShown[i]=1;say(b[1],b[2],2800)}})}
 function startBoost(p){boostT=1.6+p*.035;boostM=1+p/100*.9;boostP=p;sfx.boost&&sfx.boost();flashScr('#ffc83d');shake=.2;pop(x,1,-d,26,1,.85,.2,5);const el=$('boost');el.querySelector('b').textContent='Speed +'+Math.round(p*.9)+'%';el.classList.add('on')}
