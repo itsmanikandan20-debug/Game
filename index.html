@@ -1333,7 +1333,9 @@ function alUpdate(dt){const b=Z.alBlock;if(!b)return;b.position.z=-Z.alBz;
   if(Z.flags)Z.flags.forEach((g,i)=>{g.rotation.y=Math.sin(t*3+i*1.7)*.3})}
 function windUpdate(dt){const W=Z.wind;if(!W)return;const on=st!=='end'&&(Z.pen||Z.penDone)&&d<BR1+30,m1=!Z.penDone;{const bz=$('blz');if(bz){const tg=0;const k=tg.toFixed(2);if(Z.blzK!==k){Z.blzK=k;bz.style.opacity=k}}}
   W.a+=((on?(m1?.85:.5):0)-W.a)*Math.min(1,dt*3);W.mat.opacity=W.a;if(W.a<.02){for(const c of W.cms)c.sp.visible=false;return}
-  for(let i=0;i<W.N;i++){const q=W.p[i];
+  for(let i=0;i<W.N;i++){const q=W.p[i],ng=i<2200;
+   if(ng&&q.zr===undefined)q.zr=rnd(-2,14);
+   if(ng&&m1)q.z=d+q.zr;
    if(m1){q.x-=34*q.s*dt;q.y+=Math.sin(t*3+i)*.6*dt}
    else{if(!Z.windMap){Z.windMap=1;for(const r of W.p){r.z=rnd(BR0-45,BR1+6);r.vy=0}}
     q.vy=q.vy||0;
@@ -1341,8 +1343,8 @@ function windUpdate(dt){const W=Z.wind;if(!W)return;const on=st!=='end'&&(Z.pen|
     else if(q.y>10.1){q.x-=14*q.s*dt;q.y+=Math.max(.6,q.vy*.35)*dt;q.vy*=Math.max(0,1-.8*dt)}
     else{q.x=-99}
    }
-   if(q.x<-13||q.y>13.5){q.x=rnd(m1?10:8,16);q.y=m1?rnd(.3,11):rnd(.4,5.5);q.vy=0;q.z=rnd(BR0-45,BR1+6)}
-   const wz=-q.z,nr=q.z<d+11;W.pos[i*3]=nr?-999:q.x;W.pos[i*3+1]=nr?-999:q.y;W.pos[i*3+2]=wz}
+   if(q.x<-13||q.y>13.5){q.x=rnd(m1?10:8,16);q.y=m1?rnd(.3,11):rnd(.4,5.5);q.vy=0;q.z=rnd(BR0-45,BR1+6);if(ng){q.zr=rnd(-2,14);q.z=d+q.zr}}
+   const wz=-q.z,nr=ng?(!m1||(Math.abs(q.x-x)<2.3&&q.zr>-3&&q.zr<3.5)):q.z<d+11;W.pos[i*3]=nr?-999:q.x;W.pos[i*3+1]=nr?-999:q.y;W.pos[i*3+2]=wz}
   W.geo.attributes.position.needsUpdate=true;
   for(const c of W.cms){if(m1)c.x-=15*c.s*dt;else if(c.x>6.4)c.x-=10*c.s*dt;else{c.y+=7*c.s*dt;c.x-=2*dt}
    if(c.x<-13||c.y>12){c.x=rnd(10,17);c.y=rnd(1.5,7.5);c.z=rnd(-30,6)}
