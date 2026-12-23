@@ -754,7 +754,7 @@ if(caveG)caveG.visible=cam.position.z>-(CAVE0+.3);
  M(new T.BoxGeometry(6,8,8),toon(0x8aa2c9),.07,g).position.set(10.5,4,0);
  M(new T.BoxGeometry(15.6,.8,9.6),toon(0x3d567f),.05,g).position.y=20.2;
  for(let i=0;i<3;i++){const sb=new T.Mesh(new T.PlaneGeometry(5.4,5.4),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0}));g.add(sb)}
- const sg=new T.Mesh(new T.PlaneGeometry(10,3),new T.MeshBasicMaterial({map:canvasTex(512,154,(c,w,h)=>{c.fillStyle='#1d1a18';c.beginPath();c.roundRect(6,6,w-12,h-12,24);c.fill();c.fillStyle='#fff';c.font="800 70px Inter,sans-serif";c.textAlign='center';c.textBaseline='middle';c.fillText('Your Company',w/2,h/2+4)}),transparent:true}));sg.position.set(0,22.2,4.9);g.add(sg);
+
  for(let i=0;i<5;i++){const gb=M(new T.BoxGeometry(1.2,1.2,1.2),toon([C.red,C.blue,C.yellow,C.teal,C.green][i]),.05,g);gb.position.set(-3+i*1.5,.6,6.4);gb.rotation.y=i}}
 
 // ---------- snow glitter (world-anchored sparkles) ----------
