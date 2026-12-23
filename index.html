@@ -1149,7 +1149,7 @@ function scoreUI(){$('sc0').textContent=score;$('sc1').textContent=rivalScore[0]
 // ---- gun ----
 function fire(){if(!gunOn||fireCd>0||st!=='play')return;fireCd=.24;recoil=.5;sfx.shoot();idleT=0;
   const b=bullets.find(o=>!o.on);if(!b)return;const mz=Z.gun.localToWorld(new T.Vector3(0,-.9,0));let tgt=null,k=0,bk=-1;
-  if(Z.bal&&d<SB1+10){let bd=1e9;Z.bal.forEach((o,i)=>{const dz=o.c-d;if(!o.popped&&!o.inb&&dz>2&&dz<75&&dz<bd){bd=dz;bk=i}});if(bk>=0){const o=Z.bal[bk];o.inb=true;tgt=new T.Vector3(0,o.y0,-o.c);k=3}}
+  if(Z.bal&&d<SB1+10){let bd=1e9;Z.bal.forEach((o,i)=>{const dz=o.c-d;if(!o.popped&&!o.inb&&dz>2&&dz<120&&dz<bd){bd=dz;bk=i}});if(bk>=0){const o=Z.bal[bk];o.inb=true;tgt=new T.Vector3(0,o.y0,-o.c);k=3}}
   if(tgt){}else if(wallHP>0&&d>WALL_D-75){const al=tiles.filter(t2=>t2.alive);const t2=al[Math.floor(Math.random()*al.length)];tgt=new T.Vector3(rnd(-5,5),rnd(1,6.8),-WALL_D);k=1}
   
   if(!tgt)tgt=new T.Vector3(mz.x,mz.y,mz.z-60);
@@ -1163,10 +1163,11 @@ function startFreeze(){alShot=true;sfx.splash();flashScr('#aee6ff');shake=.3;let
 function popBalloon(i){const o=Z.bal[i];if(!o||o.popped)return;o.popped=true;o.inb=false;o.g.visible=false;starOn(i);paintDrops(i);Z.nStar++;sfx.hit&&sfx.hit();sfx.coin&&sfx.coin();shake=Math.max(shake,.15);pop(0,o.y0,-o.c,34,1,.8,.25,5);for(let q=0;q<40;q++)emitPW(rnd(-1.5,1.5),o.y0+rnd(-1.5,1.5),-o.c+rnd(-1,1),rnd(-5,5),rnd(0,6),rnd(-4,4),rnd(.6,1.2));infoSet('Stars '+Z.nStar+'/5');Z.starsShown=true;if(Z.nStar===5)say('5 stars!','Now jump star to star',2200)}
 function starOn(i,inst){const o=Z.stars[i];o.lit=true;o.paintT=inst?1:0;paintApply(o)}
 const PDK=new T.Color(0x070a12),PGD=new T.Color(0xffd23f);
-function paintApply(o){const k=Math.min(1,Math.max(0,o.paintT/1.1)),e=k*k*(3-2*k),m=o.m.material;m.color.copy(PDK).lerp(PGD,e);m.emissive.setRGB(1*e,.66*e,0);m.emissiveIntensity=.9;m.opacity=.4+.6*e;o.gl.visible=e>.3;o.gl.material.opacity=Math.min(1,e*1.2)}
+function paintApply(o){const k=Math.min(1,Math.max(0,o.paintT/1.1)),e=k*k*(3-2*k),m=o.m.material;m.color.copy(PDK).lerp(PGD,e);m.emissive.setRGB(1*e,.66*e,0);m.emissiveIntensity=.9;m.opacity=.8+.2*e;o.gl.visible=e>.3;o.gl.material.opacity=Math.min(.55,e*.7)}
 function paintDrops(i){const o=Z.bal[i],c=o.c;Z.drops=Z.drops||[];for(let q=0;q<46;q++){const sp=new T.Sprite(new T.SpriteMaterial({map:spStar,transparent:true,blending:T.AdditiveBlending,depthWrite:false,color:q%3?0xffd23f:0xfff3b0,opacity:1,fog:false}));const sz=rnd(.5,1.1);sp.scale.set(sz,sz,1);sp.position.set(rnd(-4.6,4.6),o.y0+rnd(-.6,1.2),-c+rnd(-3.6,3.6));sp.visible=false;scene.add(sp);Z.drops.push({sp,dl:rnd(0,.55),vy:-rnd(5,9),life:0,ground:rnd(.3,.8)})}}
 function paintUpdate(dt){if(Z.stars)for(const o of Z.stars){if(o.lit&&o.paintT<1){o.paintT+=dt;paintApply(o)}}if(Z.drops&&Z.drops.length){for(let i=Z.drops.length-1;i>=0;i--){const q=Z.drops[i];if(q.dl>0){q.dl-=dt;continue}q.sp.visible=true;q.life+=dt;if(q.sp.position.y>q.ground){q.vy-=14*dt;q.sp.position.y=Math.max(q.ground,q.sp.position.y+q.vy*dt);q.sp.material.opacity=1}else{q.sp.material.opacity-=dt*2.2;if(q.sp.material.opacity<=0){scene.remove(q.sp);q.sp.material.dispose();Z.drops.splice(i,1)}}}}}
 function bulletsUpdate(dt){for(const b of bullets){if(!b.on)continue;b.m.position.addScaledVector(b.v,dt);const p=b.m.position;
+    if(b.k===3){const bo=Z.bal[b.bi];b.v.set(bo.g.position.x-p.x,bo.g.position.y-p.y,-bo.c-p.z).normalize().multiplyScalar(80)}
     if(b.k===3&&p.z<=-Z.bal[b.bi].c+.4){b.on=false;b.m.visible=false;popBalloon(b.bi)}
     else if(b.k===1&&p.z<=-WALL_D+.4){b.on=false;b.m.visible=false;wallHit(p.x,p.y)}
     else if(b.k===2&&p.z<=-AL_D+.4){b.on=false;b.m.visible=false;pop(p.x,p.y,p.z,22,.7,.9,1,6);startFreeze()}
@@ -1179,7 +1180,7 @@ function zonesReset(){RX.t=0;if(RX.m)RX.m.visible=false;setPersona(false);const 
 letters.forEach(l=>{l.ib.visible=false;l.phase=0;l.t=0;l.m.visible=false;l.m.scale.setScalar(1)});Z.alSign.visible=true;Z.alSign.rotation.set(0,0,0);
   rivals.forEach(r=>{r.r.visible=false});setPal(0,true);if(Z.nightPts){Z.nightPts.visible=Z.moonS.visible=false;sunG.visible=true;clouds.forEach(c=>c.visible=true)}infoSet('');$('score').classList.remove('on');$('boost').classList.remove('on');$('fire').classList.remove('on');0}
 // ---- per-frame ----
-function zoneBanner(){const B=[[BR0-128,'Pen tool','Grab the pen'],[HILL0-18,'Journey map','Fly for happy. Land for sad.'],[PERSONA-16,'User persona','Break the snowmen'],[RAMP0-14,'User insights','Fly through a circle'],[COL0-8,'Colour picker','Colours follow the white ring'],[GUN0-4,'Hi-fi UI','Tap to shoot. 5 shots break it'],[PROTO0-12,'Prototype','Bounce from mountain to mountain'],[ALS-34,'Auto layout','Tap the switch. Stand on the ice block'],[SB0-48,'Accessibility','Santa stops. Shoot all 5 balloons to see the stars'],[DR0-34,'Two doors','Pick one door'],[PADC[0]-14,'Sticky notes','Swipe to a note, then swipe up to jump'],[MP1-20,'Buttons','Step on every button to go down'],[CD[0]-24,'Shopping cards','Swipe up to jump through the image']];
+function zoneBanner(){const B=[[BR0-128,'Pen tool','Grab the pen'],[HILL0-18,'Journey map','Fly for happy. Land for sad.'],[PERSONA-16,'User persona','Break the snowmen'],[RAMP0-14,'User insights','Fly through a circle'],[COL0-8,'Colour picker','Colours follow the white ring'],[GUN0-4,'Hi-fi UI','Tap to shoot. 5 shots break it'],[PROTO0-12,'Prototype','Bounce from mountain to mountain'],[ALS-34,'Auto layout','Tap the switch. Stand on the ice block'],[SB0-48,'Accessibility','Shoot the 5 balloons'],[DR0-34,'Two doors','Pick one door'],[PADC[0]-14,'Sticky notes','Swipe to a note, then swipe up to jump'],[MP1-20,'Buttons','Step on every button to go down'],[CD[0]-24,'Shopping cards','Swipe up to jump through the image']];
   if(Z.sk!=null){B.forEach((b,i)=>{if(b[0]<Z.sk-5)zoneShown[i]=1});Z.sk=null}
   B.forEach((b,i)=>{if(d>=b[0]&&!zoneShown[i]){zoneShown[i]=1;say(b[1],b[2],2800)}})}
 function startBoost(p){boostT=1.6+p*.035;boostM=1+p/100*.9;boostP=p;sfx.boost&&sfx.boost();flashScr('#ffc83d');shake=.2;pop(x,1,-d,26,1,.85,.2,5);const el=$('boost');el.querySelector('b').textContent='Speed +'+Math.round(p*.9)+'%';el.classList.add('on')}
@@ -1237,7 +1238,7 @@ function zonesUpdate(dt){
   tornUpdate(dt);
   for(const s of shards){if(s.life<=0)continue;s.life-=dt;s.v.y-=12*dt;s.m.position.addScaledVector(s.v,dt);s.m.rotation.x+=s.w.x*dt;s.m.rotation.y+=s.w.y*dt;s.m.rotation.z+=s.w.z*dt;if(s.life<=0||s.m.position.y<0)s.m.visible=false}
   if(Z.stars)for(const o of Z.stars)if(o.lit)o.gl.material.opacity=.7+.3*Math.sin(t*6);
-  if(Z.bal)Z.bal.forEach((o,i)=>{if(!o.popped){o.g.position.y=o.y0+Math.sin(t*2+i*1.3)*.28;o.g.rotation.z=Math.sin(t*1.4+i)*.08}});
+  if(Z.bal)Z.bal.forEach((o,i)=>{if(!o.popped){const sw=Math.sin(t*1.5+i*1.1);o.g.position.x=sw*3.4;o.g.position.y=o.y0+Math.sin(t*2+i*1.3)*.12;o.g.rotation.z=-sw*.3}});
   if(Z.nightPts){Z.nOp+=((Z.night?1:0)-Z.nOp)*Math.min(1,dt*2.2);const on=Z.nOp>.02;Z.nightPts.visible=on;Z.moonS.visible=false;Z.nightPts.material.opacity=Z.nOp;sunG.visible=Z.nOp<.5;const cv=Z.nOp<.5;clouds.forEach(c=>{c.visible=cv});
     Z.doorFlash=Math.max(0,Z.doorFlash-dt*1.6);if(Z.door)Z.door.mat.color.setScalar(1+Z.doorFlash*.9);
     if(d>DR0-120&&d<DR0+10&&Z.drawPortal)Z.drawPortal(t);
@@ -1460,7 +1461,7 @@ function botThink0(dt){if(!BOT||st!=='play')return;const sp=speedAt(d);
   if(Z.lawQ<3&&d>LW[Z.lawQ]-40&&d<LW[Z.lawQ]+1)want=LWA[Z.lawQ];
   if(Z.gbM===1&&Z.gb){Z.gbW=(Z.gbW||0)+dt;if(Z.gbW>1.2&&!Z.gbPick)Z.gbPick=Z.gb[Z.gbi].side===0?-1:1}
   if(want!==null&&lane!==want&&laneCd<=0){setLane(lane+Math.sign(want-lane));laneCd=.16}
-  if(gunOn&&fireCd<=0&&((wallHP>0&&d>WALL_D-70)||(Z.bal&&d<SB1&&Z.bal.some(o=>!o.popped&&!o.inb&&o.c-d>2&&o.c-d<75))))fire();
+  if(gunOn&&fireCd<=0&&((wallHP>0&&d>WALL_D-70)||(Z.bal&&d<SB1&&Z.bal.some(o=>!o.popped&&!o.inb&&o.c-d>2&&o.c-d<120))))fire();
   if(laneCd<=0&&want===null&&!ok(lane)){const o=[0,1,2].filter(l=>ok(l)).sort((a,b)=>Math.abs(a-lane)-Math.abs(b-lane));if(o.length&&o[0]!==lane){setLane(lane+Math.sign(o[0]-lane));laneCd=.2}}
   const blocked=l=>{const lx=LANES[l];for(const ic of icons){const dd=ic.d-d;if(!ic.hit&&dd>-1.5&&dd<sp*.95+3&&ic.big&&Math.abs(ic.x-lx)<ic.s/2+1.2)return true}return false};
   if(laneCd<=0&&want===null&&blocked(lane)){const o=[lane-1,lane+1,lane-2,lane+2].filter(l=>l>=0&&l<3&&!blocked(l)&&ok(l));if(o.length){setLane(lane+Math.sign(o[0]-lane));laneCd=.18}}
@@ -1472,7 +1473,7 @@ function update(dt){
   if(st==='menu'&&ready){d+=7*dt;if(d>150)d=1;x=0;lane=1}
   if(st==='play'){botThink(dt);let sp=speedAt(d);
     const sl=(baseY(d+1.2)-baseY(d-1.2))/2.4;sp*=1-clamp(sl,-.6,.6)*(sl<0?.35+.6*Z.rk:.35);sp*=1+.32*Z.rk;if(d>RAMP0-8&&d<RAMP1)sp*=1.12;if(boostT>0){boostT-=dt;sp*=boostM}if(d>PROTO0-12&&d<PROTO1+8)sp=Math.min(sp,speedAt(d)*.85);
-    if(Z.abT>0||Z.brFT>0||Z.drawOn)sp=0;if(!Z.penDone&&st==='play'&&d>BR0-135&&d<BR0+2)sp=Math.min(sp,Math.max(0,(BR0-87-d)*3));sp=alSp(dt,gbSp(dt,sp));if(st==='play'&&Z.lawQ<3&&d>LW[0]-60&&d<LW[2]+6)sp=Math.min(sp,6.5);if(Z.nStar>=5&&d>SB0-4&&d<SB1+4)sp=13;if(Z.nStar<5&&d>SB0-13&&d<SB0+2)sp=Math.min(sp,Math.max(0,(SB0-6-d)*3.2));if(wallHP>0&&d>WALL_D-6)sp=Math.min(sp,Math.max(0,(WALL_D-5.6-d)*3.2));if(!alShot&&d>AL_D-16)sp=Math.min(sp,Math.max(0,(AL_D-9-d)*3.2));
+    if(Z.abT>0||Z.brFT>0||Z.drawOn)sp=0;if(!Z.penDone&&st==='play'&&d>BR0-135&&d<BR0+2)sp=Math.min(sp,Math.max(0,(BR0-87-d)*3));sp=alSp(dt,gbSp(dt,sp));if(st==='play'&&Z.lawQ<3&&d>LW[0]-60&&d<LW[2]+6)sp=Math.min(sp,6.5);if(Z.nStar>=5&&d>SB0-4&&d<SB1+4)sp=13;if(Z.nStar<5&&d>SB0-37&&d<SB0-22)sp=Math.min(sp,Math.max(0,(SB0-30-d)*3.2));if(wallHP>0&&d>WALL_D-6)sp=Math.min(sp,Math.max(0,(WALL_D-5.6-d)*3.2));if(!alShot&&d>AL_D-16)sp=Math.min(sp,Math.max(0,(AL_D-9-d)*3.2));
     if(st==='play'&&!Z.doorOk&&!Z.dPick&&d>DR0-26&&d<DR0-4){sp=0;Z.dqT=(Z.dqT||0)+dt;if(Z.dqT>.8&&!Z.dqOn){Z.dqOn=true;paused=true;$('doorQ').classList.add('on');if(BOT)setTimeout(()=>{const b=$('dqL');b&&b.click()},500)}}
     if(Z.gbHop)sp=Z.gbHop.v;const inMoon=d>=PADC[0]-26&&d<=MP2+3;if(inMoon)sp=d>SL0?17:(d>=MP0+8&&d<MP1-8?11:SPM);if(Z.cl)sp=0;curSp=sp;d+=sp*dt;const gOld=gy;gy=baseY(d)+gyDisc;if(Z.cl)climbStep(dt);else climbCatch();
     pitch=air?Math.atan2(vy,sp)*.3:Math.atan(clamp(sl,-.6,.6))*.9;
@@ -1680,8 +1681,8 @@ function extraInit(){
   {Z.stars=[];Z.bal=[];const sh=new T.Shape();for(let i=0;i<10;i++){const r=i%2?1.7:3.8,a=Math.PI/2+i*Math.PI/5;i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r)}sh.closePath();
    const sg=new T.ExtrudeGeometry(sh,{depth:.35,bevelEnabled:false});sg.rotateX(-Math.PI/2);
    const BCOL=[0xf0563d,0xff9a2e,0x2fb55a,0x3d7bf0,0xb15cf0],qTx=canvasTex(128,128,(c,w,h)=>{inkText(c,'?',64,70,100,'#fff')});
-   SBC.forEach((c,i)=>{const m=new T.Mesh(sg,new T.MeshToonMaterial({color:0x070a12,emissive:0x000000,roughness:.45,transparent:true,opacity:.4}));m.scale.set(1.55,1,1.45);m.position.set(0,-.35,-c);m.receiveShadow=true;scene.add(m);
-    const gl=new T.Sprite(new T.SpriteMaterial({map:spStar,transparent:true,blending:T.AdditiveBlending,depthWrite:false,color:0xffd23f}));gl.scale.set(8,8,1);gl.position.set(0,1.2,-c);gl.visible=false;scene.add(gl);Z.stars.push({m,gl,lit:false});
+   SBC.forEach((c,i)=>{const m=new T.Mesh(sg,new T.MeshToonMaterial({color:0x070a12,emissive:0x000000,roughness:.45,transparent:true,opacity:.8}));m.scale.set(1.55,1,1.45);m.position.set(0,-.35,-c);m.receiveShadow=true;scene.add(m);{const ol=new T.Mesh(sg,new T.MeshBasicMaterial({color:0x1d1a18}));ol.scale.set(1.55*1.17,1,1.45*1.17);ol.position.set(0,-.52,-c);scene.add(ol)}
+    const gl=new T.Sprite(new T.SpriteMaterial({map:spStar,transparent:true,blending:T.AdditiveBlending,depthWrite:false,color:0xffd23f}));gl.scale.set(5.5,5.5,1);gl.position.set(0,1.2,-c);gl.visible=false;scene.add(gl);Z.stars.push({m,gl,lit:false});
     const g=new T.Group();g.position.set(0,5.6,-c);scene.add(g);
     const bmat=new T.MeshStandardMaterial({color:BCOL[i],roughness:.25,metalness:0});
     const bm=new T.Mesh(new T.SphereGeometry(2.1,22,16),bmat);bm.scale.set(1,1.18,1);g.add(bm);
