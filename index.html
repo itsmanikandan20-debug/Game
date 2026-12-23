@@ -1315,18 +1315,18 @@ function drawPtr(e,kind){if(!Z.drawOn||Z.drawFill>0)return;const cv=$('drawc'),r
 function tearSheet(sh){const cz=Math.cos(sh.m.rotation.z),sz=Math.sin(sh.m.rotation.z);
   for(const q of sh.pc||[]){const wx=sh.m.position.x+q.cx*cz-q.cy*sz,wy=sh.m.position.y+q.cx*sz+q.cy*cz,dx=wx-x;q.m.position.set(wx,wy,-sh.d);q.m.rotation.set(0,0,sh.m.rotation.z);q.m.visible=true;q.life=2.4;
    q.v.set(dx*.7+rnd(-1.5,1.5),rnd(-1,4)+Math.abs(dx)*.15,rnd(-3,2));q.w.set(rnd(-3,3),rnd(-3,3),rnd(-4,4)+dx*.25)}}
-function alReset(dd){Z.alM=dd>AP1-2?4:0;Z.alT=0;Z.alBz=Z.alM===4?AP1+.3-ALB/2:AP0-ALB/2-.3;alShot=Z.alM===4;Z.freezeT=Z.alM===4?1:0;letters.forEach(l=>{l.ib.visible=Z.alM===4});Z.alSwK=0;const e=$('alsw');if(e)e.classList.remove('on','sw')}
+function alReset(dd){Z.alM=dd>AP1-2?4:0;Z.alT=0;Z.alBz=AP1+.3-ALB/2;Z.alRet=0;Z.alSaid=0;alShot=Z.alM===4;Z.freezeT=Z.alM===4?1:0;letters.forEach(l=>{l.ib.visible=Z.alM===4});Z.alSwK=0;const e=$('alsw');if(e)e.classList.remove('on','sw')}
 function alOpen(){const e=$('alsw');e.classList.remove('sw');e.classList.add('on');infoSet('Press the round button');say('Auto layout','Press the round button on the wood',2600);if(BOT)setTimeout(alClick,900)}
-function alClick(){if(Z.alM!==1)return;Z.alM=2;$('alsw').classList.add('sw');sfx.coin&&sfx.coin();flashScr('#aee6ff');shake=.15;infoSet('Step on the ice block');say('Auto layout is ON','Step on the ice block and stand',2600);setTimeout(()=>$('alsw').classList.remove('on'),700)}
+function alClick(){if(Z.alM!==1)return;Z.alM=2;$('alsw').classList.add('sw');sfx.coin&&sfx.coin();flashScr('#aee6ff');shake=.15;Z.alRet=0;infoSet('The ice block is coming to you');say('Auto layout is ON','The ice block comes to you',2600);setTimeout(()=>$('alsw').classList.remove('on'),700)}
 {const e=$('alsw');['pointerdown','pointerup','pointermove','click'].forEach(ev=>e.addEventListener(ev,x2=>x2.stopPropagation()));$('alT').addEventListener('click',alClick)}
 function alSp(dt,sp){if(st!=='play')return sp;const bc0=AP0-ALB/2-.3;
   if(Z.alM===0){if(d>ALS-26&&d<ALS)sp=Math.min(sp,Math.max(2.5,(ALS-d)*1.5));if(d>=ALS-.6&&d<ALS+8){Z.alM=1;d=ALS-.6;alOpen();return 0}return sp}
   if(Z.alM===1)return 0;
-  if(Z.alM===2){if(d>=bc0-.05){Z.alM=3;Z.alT=0;Z.alBz=bc0;d=bc0;infoSet('');say('Stand still','The ice block takes you across',2600);sfx.boost&&sfx.boost();return 0}return Math.min(sp,Math.max(2.5,(bc0-d)*2.2))}
+  if(Z.alM===2){if((Z.alRet||0)<1)return 0;if(!Z.alSaid){Z.alSaid=1;infoSet('Step on the ice block');say('Ice block is here','Step on it and stand',2600)}if(d>=bc0-.05){Z.alM=3;Z.alT=0;Z.alBz=bc0;d=bc0;infoSet('');say('Stand still','The ice block takes you across',2600);sfx.boost&&sfx.boost();return 0}return Math.min(sp,Math.max(2.5,(bc0-d)*2.2))}
   if(Z.alM===3){Z.alT+=dt;const u=Math.min(1,Z.alT/4.8),e=u*u*(3-2*u),bc1=AP1+.3-ALB/2;Z.alBz=bc0+(bc1-bc0)*e;d=Z.alBz;
     if(u>=1){Z.alM=4;sfx.coin&&sfx.coin();flashScr('#5fd38a');shake=.2;say('Joined!','Run to the finish flag',2400);startFreeze()}return 0}
   return sp}
-function alUpdate(dt){const b=Z.alBlock;if(!b)return;b.position.z=-(Z.alM>=3?Z.alBz:AP0-ALB/2-.3);
+function alUpdate(dt){const b=Z.alBlock;if(!b)return;{const bc0=AP0-ALB/2-.3,bc1=AP1+.3-ALB/2;if(Z.alM===2){Z.alRet=Math.min(1,(Z.alRet||0)+dt/2.8);const e=Z.alRet*Z.alRet*(3-2*Z.alRet);b.position.z=-(bc1+(bc0-bc1)*e);Z.alBz=bc0+(bc1-bc0)*(1-e)*0+0}else b.position.z=-(Z.alM>=3?Z.alBz:bc1)}
   Z.alSwK=(Z.alSwK||0)+((Z.alM>=2?1:0)-(Z.alSwK||0))*Math.min(1,dt*8);const sw=Z.alSw;if(sw){sw.cap.position.z=.55-.2*Z.alSwK;sw.cap.material.color.setHex(Z.alSwK>.5?0x39c36a:0xd9322b)}
   if(Z.alBp)Z.alBp.material.opacity=Z.alM===2?.65+.35*Math.sin(t*6):1;
   if(Z.flags)Z.flags.forEach((g,i)=>{g.rotation.y=Math.sin(t*3+i*1.7)*.3})}
