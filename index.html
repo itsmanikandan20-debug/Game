@@ -1035,7 +1035,7 @@ function zonesInit(){
      const ib=M(new T.BoxGeometry(1.75,2.2,.7),ice,.05,m);ib.position.z=-.1;ib.visible=false;scene.add(m);
      letters.push({m,ib,tx:x0+i*SP,ty:9.4-li*2.7,tz:-(AL_D+30),cx:rnd(-9,9),cy:rnd(1.6,9),cz:-rnd(TEXT0-4,AL_D+26),ph:rnd(0,6),k:n*.035});n++}})}
   {const tex=canvasTex(512,256,(c,w,h)=>{c.fillStyle='#bfe6f7';c.fillRect(0,0,w,h);c.strokeStyle='#1d1a18';c.lineWidth=14;c.strokeRect(7,7,w-14,h-14);c.strokeStyle='#ffffff';c.lineWidth=8;[96,64,32].forEach((r,i)=>{c.beginPath();c.arc(w-110,h/2,r,0,7);c.stroke()});c.fillStyle='#f0563d';c.beginPath();c.arc(w-110,h/2,18,0,7);c.fill();inkText(c,'Auto',150,92,66);inkText(c,'layout',150,174,66)});
-   Z.alSign=standBoard(tex,7,3.5,0,ALS+7,1.9)}
+   Z.alSign=new T.Group()}
   {const N=1800,pg=new T.BufferGeometry(),pos=new Float32Array(N*3).fill(-999);pg.setAttribute('position',new T.BufferAttribute(pos,3));
    const tx=canvasTex(64,64,c=>{const g=c.createRadialGradient(32,32,0,32,32,30);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64)});
    const pt=new T.Points(pg,new T.PointsMaterial({map:tx,size:.38,transparent:true,depthWrite:false,fog:false,opacity:1}));pt.frustumCulled=false;scene.add(pt);Z.pw={pos,v:new Float32Array(N*3),life:new Float32Array(N),i:0,N,pg}}
