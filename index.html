@@ -1331,18 +1331,18 @@ function alUpdate(dt){const b=Z.alBlock;if(!b)return;b.position.z=-Z.alBz;
   Z.alSwK=(Z.alSwK||0)+((Z.alM>=2?1:0)-(Z.alSwK||0))*Math.min(1,dt*8);const sw=Z.alSw;if(sw){sw.cap.position.z=.55-.2*Z.alSwK;sw.cap.material.color.setHex(Z.alSwK>.5?0x39c36a:0xd9322b)}
   if(Z.alBp)Z.alBp.material.opacity=Z.alM===2?.65+.35*Math.sin(t*6):1;
   if(Z.flags)Z.flags.forEach((g,i)=>{g.rotation.y=Math.sin(t*3+i*1.7)*.3})}
-function windUpdate(dt){const W=Z.wind;if(!W)return;const on=st!=='end'&&d>BR0-175&&d<BR1+30,m1=!Z.penDone;{const bz=$('blz');if(bz){const tg=(m1&&d>BR0-125&&d<BR1+8&&st==='play')?Math.min(1,(d-(BR0-125))/36)*.7:(!m1&&d<BR1+8&&d>BR0-125?.08:0);const k=tg.toFixed(2);if(Z.blzK!==k){Z.blzK=k;bz.style.opacity=k}}}
+function windUpdate(dt){const W=Z.wind;if(!W)return;const on=st!=='end'&&(Z.pen||Z.penDone)&&d<BR1+30,m1=!Z.penDone;{const bz=$('blz');if(bz){const tg=0;const k=tg.toFixed(2);if(Z.blzK!==k){Z.blzK=k;bz.style.opacity=k}}}
   W.a+=((on?(m1?.85:.5):0)-W.a)*Math.min(1,dt*3);W.mat.opacity=W.a;if(W.a<.02){for(const c of W.cms)c.sp.visible=false;return}
-  for(let i=0;i<W.N;i++){const q=W.p[i];let tx,ty;
-   if(m1){q.x-=34*q.s*dt;q.y+=Math.sin(t*3+i)*.3*dt;tx=q.len;ty=0}
+  for(let i=0;i<W.N;i++){const q=W.p[i];
+   if(m1){q.x-=34*q.s*dt;q.y+=Math.sin(t*3+i)*.6*dt}
    else{if(!Z.windMap){Z.windMap=1;for(const r of W.p){r.z=rnd(BR0-45,BR1+6);r.vy=0}}
     q.vy=q.vy||0;
     if(q.x>7.3){const near=Math.max(0,Math.min(1,1-(q.x-7.3)/7));q.x-=(15+near*5)*q.s*dt;q.vy+=near*near*85*dt;q.vy*=Math.max(0,1-1.2*dt);q.y+=q.vy*dt}
     else if(q.y>10.1){q.x-=14*q.s*dt;q.y+=Math.max(.6,q.vy*.35)*dt;q.vy*=Math.max(0,1-.8*dt)}
     else{q.x=-99}
-    tx=q.len*.8;ty=-q.vy*.07}
-   if(q.x<-13||q.y>13.5){q.x=rnd(m1?10:8,16);q.y=m1?rnd(.3,9):rnd(.4,5.5);q.vy=0;q.z=rnd(BR0-45,BR1+6)}
-   const wz=-q.z;W.pos[i*6]=q.x;W.pos[i*6+1]=q.y;W.pos[i*6+2]=wz;W.pos[i*6+3]=q.x+tx;W.pos[i*6+4]=q.y+ty;W.pos[i*6+5]=wz}
+   }
+   if(q.x<-13||q.y>13.5){q.x=rnd(m1?10:8,16);q.y=m1?rnd(.3,11):rnd(.4,5.5);q.vy=0;q.z=rnd(BR0-45,BR1+6)}
+   const wz=-q.z,nr=q.z<d+11;W.pos[i*3]=nr?-999:q.x;W.pos[i*3+1]=nr?-999:q.y;W.pos[i*3+2]=wz}
   W.geo.attributes.position.needsUpdate=true;
   for(const c of W.cms){if(m1)c.x-=15*c.s*dt;else if(c.x>6.4)c.x-=10*c.s*dt;else{c.y+=7*c.s*dt;c.x-=2*dt}
    if(c.x<-13||c.y>12){c.x=rnd(10,17);c.y=rnd(1.5,7.5);c.z=rnd(-30,6)}
@@ -1573,10 +1573,11 @@ function extraInit(){
    {const wm=new T.MeshStandardMaterial({color:0xb98a4e,roughness:.9}),br=new T.Group();
     const wall=new T.Mesh(new T.BoxGeometry(.9,9.5,bl),wm);wall.position.set(0,4.75,0);br.add(wall);
     br.position.set(6.4,0,-bzm);br.visible=false;br.scale.y=.01;scene.add(br);Z.penBr=br}
-   {const N=420,geo=new T.BufferGeometry(),pos=new Float32Array(N*6).fill(-999);geo.setAttribute('position',new T.BufferAttribute(pos,3));
-    const mat=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,fog:false}),ls=new T.LineSegments(geo,mat);ls.frustumCulled=false;ls.renderOrder=6;scene.add(ls);
+   {const N=5500,geo=new T.BufferGeometry(),pos=new Float32Array(N*3).fill(-999);geo.setAttribute('position',new T.BufferAttribute(pos,3));
+    const pt=canvasTex(64,64,c=>{const g=c.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64)});
+    const mat=new T.PointsMaterial({map:pt,color:0xffffff,size:1.5,sizeAttenuation:true,transparent:true,opacity:0,depthWrite:false,fog:false}),ls=new T.Points(geo,mat);ls.frustumCulled=false;ls.renderOrder=6;scene.add(ls);
     const cms=[];
-    Z.wind={cms,N,pos,geo,mat,a:0,p:Array.from({length:N},()=>({x:rnd(-12,14),y:rnd(.3,9),z:rnd(BR0-45,BR1+6),s:rnd(.8,1.3),len:rnd(3,7)}))}}
+    Z.wind={cms,N,pos,geo,mat,a:0,p:Array.from({length:N},()=>({x:rnd(-12,14),y:rnd(.3,11),z:rnd(BR0-45,BR1+6),s:rnd(.8,1.3),len:rnd(3,7)}))}}
    groundLabel('Pen tool',8,3.2,0,BR0-44)}
   // ---- loading lift: stand on a vertical loading bar while it fills ----
   {const LD=LIFT0+9,LH=12,lt=canvasTex(256,128,()=>{}),drawL=p=>{const c=lt.image.getContext('2d');c.clearRect(0,0,256,128);c.fillStyle='#0f2a4a';c.beginPath();c.roundRect(6,14,244,100,30);c.fill();c.fillStyle='#fff';c.font="800 62px Inter,sans-serif";c.textAlign='center';c.textBaseline='middle';c.fillText(p+'%',128,66);lt.needsUpdate=true};
