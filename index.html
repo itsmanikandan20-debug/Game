@@ -880,7 +880,7 @@ function drawFace(c,cx,cy,r,k){c.save();c.translate(cx,cy);c.lineJoin=c.lineCap=
     c.fillStyle='#fff';c.beginPath();c.moveTo(-r*.24,r*.5);c.lineTo(-r*.24,-r*.04);c.lineTo(r*.06,-r*.52);c.quadraticCurveTo(r*.3,-r*.6,r*.3,-r*.22);c.lineTo(r*.26,-r*.08);c.lineTo(r*.56,-r*.08);c.quadraticCurveTo(r*.7,-r*.06,r*.66,r*.1);c.lineTo(r*.58,r*.4);c.quadraticCurveTo(r*.54,r*.54,r*.4,r*.52);c.closePath();c.fill();c.stroke();c.restore()}
   if(k===6){heart(-e,ey,r*.22);heart(e,ey,r*.22);c.beginPath();c.arc(0,r*.08,r*.46,.2,Math.PI-.2);c.stroke()}
   c.restore()}
-const STAGES=[['Thumbs up','Users like it',7,-4],['Thumbs down','Users dislike it',8,3],['Awareness','Sees an ad',0,10],['Interest','Reads more',1,23.5,9.5],['First use','Feels lost',3,31.5],['Consider','Compares options',0,50],['Sign up','So excited!',2,80.5,9.5],['Problem','Payment fails',4,88.5],['Loyalty','Tells friends',0,106]];
+const STAGES=[['Awareness','Sees an ad',0,10],['Interest','Reads more',1,23.5,9.5],['First use','Feels lost',3,31.5],['Consider','Compares options',0,50],['Sign up','So excited!',2,80.5,9.5],['Problem','Payment fails',4,88.5],['Loyalty','Tells friends',0,106]];
 const stageTex=s=>canvasTex(512,256,(c,w,h)=>{woodBase(c,w,h);drawFace(c,110,h/2,78,s[2]);inkText(c,s[0],338,92,76);inkText(c,s[1],338,172,52,'#ffe9a8')});
 function standBoard(tex,w,h,px,pz,y0,parent){const g=new T.Group();g.position.set(px,0,-pz);(parent||scene).add(g);
   const wd=toon(0x8a5a22),fr=new T.MeshBasicMaterial({map:tex});const b=M(new T.BoxGeometry(w,h,.14),[wd,wd,wd,wd,fr,wd],.035,g);b.position.y=y0+h/2;
@@ -1170,7 +1170,7 @@ function zonesUpdate(dt){
     if(d>=PROTO0&&d<PROTO1&&!air){for(let k=0;k<PITS.length;k++){const pa=PITS[k][0];if(!Z.bn[k]&&d>=pa-.3&&d<pa+3){Z.bn[k]=true;Z.fall=k;Z.spin=true;
       ya=Math.max(0,y+gy);vy=-1;airDur=1.1;airT=0;air=true;shake=.25;sfx.jump();break}}}
     // gun
-    const inSB=d>=SB0-44&&d<SB1+8,gw=(inSB&&Z.nStar<5)||(d>=GUN0&&d<=AL_D+14);
+    const inSB=d>=SB0-44&&d<SB1+8,gw=(inSB&&Z.nStar<5)||(d>=GUN0&&d<=AL_D+14&&wallHP>0);
     if(!gunOn&&gw){gunOn=true;Z.gun.visible=true;$('fire').classList.add('on');if(inSB){infoSet('Stars '+Z.nStar+'/5');Z.starsShown=true}else if(wallHP>0)infoSet('Shots 0/5')}
     if(gunOn&&!gw){gunOn=false;Z.gun.visible=false;$('fire').classList.remove('on');0}
     if(BOT&&gunOn&&((wallHP>0&&d>WALL_D-8))){idleT+=dt;autoCd-=dt;if(idleT>3.6&&autoCd<=0){autoCd=1.1;fire()}}else idleT=0;
@@ -1223,7 +1223,7 @@ function zonesUpdate(dt){
     r.r.position.set(r.rx+Math.sin(t*.9+r.ph)*.5,hop,-(d+off));r.r.rotation.x=-0;r.r.rotation.z=Math.sin(t*.9+r.ph)*.05;
     if(st==='play'&&d>COMP0&&d<COMP1){r.nextS-=dt;if(r.nextS<=0){r.nextS=rnd(2.2,4.6);const i=rivals.indexOf(r);if(rivalScore[i]<score-1){rivalScore[i]++;scoreUI();pop(r.r.position.x,3,r.r.position.z,10,r.col>>16&255?1:.5,.7,.9,3)}}}}
   // letters
-  const show=d>TEXT0-70&&st!=='end'||alShot;
+  const show=false;
   for(const l of letters){l.m.visible=show;if(!show)continue;
     if(!alShot){l.m.position.set(l.cx+Math.sin(t*.8+l.ph)*1.6,l.cy+Math.sin(t*1.3+l.ph*2)*1.1,l.cz+Math.cos(t*.7+l.ph)*1.4);l.m.rotation.set(Math.sin(t+l.ph)*.5,Math.cos(t*.8+l.ph)*.7,t*.6+l.ph);l.px=l.m.position.x;l.py=l.m.position.y;l.pz=l.m.position.z;l.rx=l.m.rotation.x;l.ry=l.m.rotation.y;l.rz=l.m.rotation.z}
     else{Z.freezeT+=dt/letters.length;const ft=Z.freezeT*letters.length;
