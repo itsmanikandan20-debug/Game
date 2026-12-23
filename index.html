@@ -575,7 +575,7 @@ if(Z.mt>0){Z.mt-=dt;S.body.position.y+=Math.sin(Math.PI*Math.max(0,Math.min(1,1-
    const rock=landT<.6?Math.exp(-8*landT)*Math.cos(20*landT)*.14:0;
    Z.bp=(Z.bp||0)+(bp+rock-(Z.bp||0))*Math.min(1,dt*(air?14:20));S.board.rotation.x=Z.bp;
    const tr=air&&!flyC&&!Z.liftPose?sm(.1,.8,u):0,tk=Z.tk||0;
-   S.board.rotation.z=(air?Math.sin(t*4)*.05:Math.sin(t*33)*.012*Math.min(1,curSp/16)+Q*.12)+(tk===0?tr*Math.PI*2:0);
+   S.board.rotation.z=(air?Math.sin(t*4)*.05:Q*.12)+(tk===0?tr*Math.PI*2:0);
    S.board.rotation.y=-Q*.28+(Z.mt>0?Z.mt/.7*1.4:0)+(tk===1?tr*Math.PI*2:0);
    S.board.position.y=air?.22*Math.sin(Math.PI*tr):0;
    if(air&&!flyC&&tk===1){const g=sm(.1,.32,u)*(1-sm(.72,.92,u));S.armF.rotation.z-=g*.95*k;S.armF.rotation.x+=g*.8*k;S.body.position.y-=g*.16*k;S.head.rotation.x+=g*.2*k}
@@ -607,7 +607,7 @@ if(Z.mt>0){Z.mt-=dt;S.body.position.y+=Math.sin(Math.PI*Math.max(0,Math.min(1,1-
   S.tail.forEach((m,i)=>{const k=(i+1)*.45,w=Math.sin(t*(9+A*3)-i*.5)*.1*k*A;m.position.set(w+sway*-.04*k+i*.022,.7-i*.072+Math.cos(t*8-i)*.025*A*k,.3+i*.038+spd*.003*k)});
   const L=S.tail[S.tail.length-1];S.pom.position.set(L.position.x+Math.sin(t*10-5)*.05*A,L.position.y-.14,L.position.z+.06);
   {const rid=(st==='play'&&!air&&Z.rk>.5&&!Z.brFT)?Math.min(1,curSp/14):0;Z.vib=(Z.vib||0)+(rid-(Z.vib||0))*Math.min(1,dt*8);const V=Z.vib;
-   if(V>.01){S.board.position.y+=Math.sin(t*61)*.028*V;S.board.rotation.x+=Math.sin(t*53+1)*.03*V;S.board.rotation.z+=Math.sin(t*47)*.035*V;
+   if(V>.01){
 }}
   S.lift.position.y=y+(Z.hf>.02?Z.hf*(.85+Math.sin(t*3.2)*.18):0);S.root.position.set(x,gy-(Z.brSink||0),-d);S.root.rotation.x+=(pitch-(cine&&cine.type==='fly'?.42:0)-S.root.rotation.x)*.25;if(Z.brFT>0)S.root.rotation.z=(Z.brSink||0)*.28;else if(S.root.rotation.z)S.root.rotation.z=0;
   const s=Math.max(.35,1-y*.18);S.shadow.scale.setScalar(s);S.shadow.material.opacity=.38*s;
@@ -826,7 +826,7 @@ function sInit(){if(SND.ctx)return;try{SND.ctx=new (window.AudioContext||window.
   const src=c.createBufferSource();src.buffer=b;src.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=500;f.Q.value=.8;const g=c.createGain();g.gain.value=0;src.connect(f);f.connect(g);g.connect(c.destination);src.start();SND.rf=f;SND.rg=g}
 function tone(f,du,type,v,to,delay){if(!SND.ctx||!SND.on)return;const c=SND.ctx,o=c.createOscillator(),g=c.createGain(),t0=c.currentTime+(delay||0);o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(to)o.frequency.exponentialRampToValueAtTime(to,t0+du);g.gain.setValueAtTime(v||.15,t0);g.gain.exponentialRampToValueAtTime(.001,t0+du);o.connect(g);g.connect(c.destination);o.start(t0);o.stop(t0+du+.02)}
 function noise(du,v,fr){if(!SND.ctx||!SND.on)return;const c=SND.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t0=c.currentTime;s.buffer=SND.nb;f.type='lowpass';f.frequency.setValueAtTime(fr,t0);f.frequency.exponentialRampToValueAtTime(120,t0+du);g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+du);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t0);s.stop(t0+du+.02)}
-const sfx={swipe(){noise(.14,.12,3000)},jump(){tone(280,.18,'square',.07,720)},land(){tone(120,.1,'sine',.18,60);noise(.06,.06,800)},hit(){noise(.35,.3,2500);tone(260,.3,'sawtooth',.12,70)},splash(){noise(.45,.28,1800);tone(520,.28,'sine',.08,180)},
+const sfx={swipe(){noise(.14,.12,3000)},jump(){noise(.32,.34,3400);tone(320,.26,'triangle',.3,880);tone(640,.22,'sine',.16,1500,.03)},land(){tone(120,.1,'sine',.18,60);noise(.06,.06,800)},hit(){noise(.35,.3,2500);tone(260,.3,'sawtooth',.12,70)},splash(){noise(.45,.28,1800);tone(520,.28,'sine',.08,180)},
   shoot(){noise(.08,.2,4000);tone(900,.09,'square',.06,200)},coin(){tone(880,.08,'triangle',.12);tone(1320,.12,'triangle',.1,0,.06)},boost(){tone(300,.4,'sawtooth',.08,900)},pop(){tone(500,.2,'sine',.14,1200)},
   win(){[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.14,0,i*.13))},lose(){[392,330,262,196].forEach((f,i)=>tone(f,.3,'triangle',.14,0,i*.18))}};
 const N={C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,B4:494,C5:523,Fs4:370};
@@ -905,7 +905,7 @@ function drawFace(c,cx,cy,r,k){c.save();c.translate(cx,cy);c.lineJoin=c.lineCap=
     c.fillStyle='#fff';c.beginPath();c.moveTo(-r*.24,r*.5);c.lineTo(-r*.24,-r*.04);c.lineTo(r*.06,-r*.52);c.quadraticCurveTo(r*.3,-r*.6,r*.3,-r*.22);c.lineTo(r*.26,-r*.08);c.lineTo(r*.56,-r*.08);c.quadraticCurveTo(r*.7,-r*.06,r*.66,r*.1);c.lineTo(r*.58,r*.4);c.quadraticCurveTo(r*.54,r*.54,r*.4,r*.52);c.closePath();c.fill();c.stroke();c.restore()}
   if(k===6){heart(-e,ey,r*.22);heart(e,ey,r*.22);c.beginPath();c.arc(0,r*.08,r*.46,.2,Math.PI-.2);c.stroke()}
   c.restore()}
-const STAGES=[['Awareness','Sees an ad',0,10],['Interest','Reads more',1,23.5,9.5],['First use','Feels lost',3,40],['Consider','Compares options',0,50],['Sign up','So excited!',2,80.5,9.5],['Problem','Payment fails',4,97],['Loyalty','Tells friends',0,106]];
+const STAGES=[['Awareness','Sees an ad',0,10],['Interest','Reads more',1,23.5,9.5],['First use','Feels lost',3,40],['Consider','Compares options',0,50],['Sign up','So excited!',2,80.5,9.5],['Problem','Payment fails',4,97],['Loyalty','Tells friends',7,106,9.5]];
 const stageTex=s=>canvasTex(512,256,(c,w,h)=>{woodBase(c,w,h);drawFace(c,110,h/2,78,s[2]);inkText(c,s[0],338,92,76);inkText(c,s[1],338,172,52,'#ffe9a8')});
 function standBoard(tex,w,h,px,pz,y0,parent){const g=new T.Group();g.position.set(px,0,-pz);(parent||scene).add(g);
   const wd=toon(0x8a5a22),fr=new T.MeshBasicMaterial({map:tex});const b=M(new T.BoxGeometry(w,h,.14),[wd,wd,wd,wd,fr,wd],.035,g);b.position.y=y0+h/2;
