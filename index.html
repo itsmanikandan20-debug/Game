@@ -900,7 +900,7 @@ function setPal(i,instant){palI=i;const p=PALS[i];tg.hs.setHex(p.hs);tg.hg.setHe
 function animPal(dt){const k=Math.min(1,dt*2.6);hemi.color.lerp(tg.hs,k);hemi.groundColor.lerp(tg.hg,k);sun.color.lerp(tg.sun,k);scene.fog.color.lerp(tg.fog,k);scene.background.lerp(tg.fog,k);snowMat.color.lerp(tg.snow,k);greenM.color.lerp(tg.green,k);tint.lerp(tg.tint,k)}
 // ---- build everything once ----
 const Z={};
-const PEND=BR0-52,PK1=CEND-1.4,PK2=BR1+2,RE1=HILL1,RE2=RAMP1+78,rideAt=q=>(q>=PK1&&q<RE1)||(q>=PK2&&q<RE2);
+const PEND=BR0-96,PK1=CEND-1.4,PK2=BR1+2,RE1=HILL1,RE2=RAMP1+78,rideAt=q=>(q>=PK1&&q<RE1)||(q>=PK2&&q<RE2);
 Z.pk=[];
 {const mk=(set,lane,dd)=>{const g=new T.Group(),b=makeBoard(false);b.scale.setScalar(1.25);b.position.y=.45;g.add(b);
   const ring=new T.Mesh(new T.TorusGeometry(1.3,.08,8,36),new T.MeshBasicMaterial({color:0xffd23f}));ring.rotation.x=Math.PI/2;ring.position.y=.1;g.add(ring);
@@ -1132,7 +1132,7 @@ function zonesReset(){RX.t=0;if(RX.m)RX.m.visible=false;setPersona(false);const 
 letters.forEach(l=>{l.ib.visible=false;l.phase=0;l.t=0;l.m.visible=false;l.m.scale.setScalar(1)});Z.alSign.visible=true;Z.alSign.rotation.set(0,0,0);
   rivals.forEach(r=>{r.r.visible=false});setPal(0,true);if(Z.nightPts){Z.nightPts.visible=Z.moonS.visible=false;sunG.visible=true;clouds.forEach(c=>c.visible=true)}infoSet('');$('score').classList.remove('on');$('boost').classList.remove('on');$('fire').classList.remove('on');0}
 // ---- per-frame ----
-function zoneBanner(){const B=[[BR0-84,'Pen tool','Grab the pen. Draw a wood board'],[HILL0-18,'Journey map','Fly for happy. Land for sad.'],[PERSONA-16,'User persona','Break the snowmen'],[RAMP0-14,'User insights','Fly through a circle'],[COL0-8,'Colour picker','Colours follow the white ring'],[GUN0-4,'Hi-fi UI','Tap to shoot. 5 shots break it'],[PROTO0-12,'Prototype','Bounce from mountain to mountain'],[ALS-34,'Auto layout','Tap the switch. Stand on the ice block'],[SB0-48,'Accessibility','Santa stops. Shoot all 5 balloons to see the stars'],[DR0-34,'Two doors','Pick one door'],[PADC[0]-14,'Sticky notes','Swipe to a note, then swipe up to jump'],[MP1-20,'Buttons','Step on every button to go down'],[CD[0]-24,'Shopping cards','Swipe up to jump through the image']];
+function zoneBanner(){const B=[[BR0-128,'Pen tool','Grab the pen. Draw a wood board'],[HILL0-18,'Journey map','Fly for happy. Land for sad.'],[PERSONA-16,'User persona','Break the snowmen'],[RAMP0-14,'User insights','Fly through a circle'],[COL0-8,'Colour picker','Colours follow the white ring'],[GUN0-4,'Hi-fi UI','Tap to shoot. 5 shots break it'],[PROTO0-12,'Prototype','Bounce from mountain to mountain'],[ALS-34,'Auto layout','Tap the switch. Stand on the ice block'],[SB0-48,'Accessibility','Santa stops. Shoot all 5 balloons to see the stars'],[DR0-34,'Two doors','Pick one door'],[PADC[0]-14,'Sticky notes','Swipe to a note, then swipe up to jump'],[MP1-20,'Buttons','Step on every button to go down'],[CD[0]-24,'Shopping cards','Swipe up to jump through the image']];
   if(Z.sk!=null){B.forEach((b,i)=>{if(b[0]<Z.sk-5)zoneShown[i]=1});Z.sk=null}
   B.forEach((b,i)=>{if(d>=b[0]&&!zoneShown[i]){zoneShown[i]=1;say(b[1],b[2],2800)}})}
 function startBoost(p){boostT=1.6+p*.035;boostM=1+p/100*.9;boostP=p;sfx.boost&&sfx.boost();flashScr('#ffc83d');shake=.2;pop(x,1,-d,26,1,.85,.2,5);const el=$('boost');el.querySelector('b').textContent='Speed +'+Math.round(p*.9)+'%';el.classList.add('on')}
@@ -1282,7 +1282,7 @@ function gbShuffle(){if(!Z.gb)return;Z.gb.forEach((o,i)=>{o.side=Math.random()<.
 function gbRestart(){Z.gbFalling=false;Z.gbi=0;Z.gbM=0;Z.gbHop=null;Z.gbPick=0;Z.gbReady=-1;Z.gbStand=false;Z.gbShown=-1;$('lawQ').classList.remove('on','two','stop');gbShuffle();d=GBA-42;lane=1;x=0;y=0;vy=0;air=false;invul=.4;tracks.forEach(m=>m.visible=false);say('Glass broke. You are out','Start the glass bridge again',2600)}
 function penReset(){Z.pen=false;Z.penDone=false;Z.drawOn=false;Z.drawH=0;Z.drawFill=0;Z.botDraw=0;Z.penBrT=0;const dp=$('drawp');dp&&dp.classList.remove('on');
   if(Z.penPk)Z.penPk.forEach(o=>o.g.visible=true);if(Z.penAnch)Z.penAnch.forEach(o=>o.visible=false);if(Z.penEdges)Z.penEdges.forEach(o=>o.visible=false);if(Z.penBr){Z.penBr.visible=false;Z.penBr.scale.y=.01}}
-function penFast(dd){penReset();if(dd>BR0-8){Z.pen=true;Z.penDone=true;if(Z.penPk)Z.penPk.forEach(o=>o.g.visible=false);if(Z.penAnch)Z.penAnch.forEach(o=>o.visible=true);if(Z.penEdges)Z.penEdges.forEach(o=>o.visible=true);if(Z.penBr){Z.penBr.visible=true;Z.penBr.scale.y=1}}else if(dd>BR0-60){penPick(true)}}
+function penFast(dd){penReset();if(dd>BR0-8){Z.pen=true;Z.penDone=true;if(Z.penPk)Z.penPk.forEach(o=>o.g.visible=false);if(Z.penAnch)Z.penAnch.forEach(o=>o.visible=true);if(Z.penEdges)Z.penEdges.forEach(o=>o.visible=true);if(Z.penBr){Z.penBr.visible=true;Z.penBr.scale.y=1}}else if(dd>BR0-105){penPick(true)}}
 function penPick(quiet){Z.pen=true;if(Z.penPk)Z.penPk.forEach(o=>o.g.visible=false);if(Z.penAnch)Z.penAnch.forEach(o=>o.visible=true);if(!quiet){sfx.coin&&sfx.coin();shake=.12;pop(x,1.2,-d,22,.65,.35,1,4);say('Pen tool','Strong wind ahead! Draw a wood board',2800)}}
 function drawCorners(){const cv=$('drawc'),r=cv.getBoundingClientRect(),W=r.width,H=r.height,x0=W*.16,x1=W*.84,y0=H*.2,y1=H*.8;return[[x0,y1],[x0,y0],[x1,y0],[x1,y1]]}
 function drawSize(){const cv=$('drawc'),r=cv.getBoundingClientRect(),k=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(10,Math.round(r.width*k));cv.height=Math.max(10,Math.round(r.height*k));cv.getContext('2d').setTransform(k,0,0,k,0,0)}
@@ -1330,12 +1330,12 @@ function alUpdate(dt){const b=Z.alBlock;if(!b)return;b.position.z=-(Z.alM>=3?Z.a
   Z.alSwK=(Z.alSwK||0)+((Z.alM>=2?1:0)-(Z.alSwK||0))*Math.min(1,dt*8);const sw=Z.alSw;if(sw){sw.cap.position.z=.55-.2*Z.alSwK;sw.cap.material.color.setHex(Z.alSwK>.5?0x39c36a:0xd9322b)}
   if(Z.alBp)Z.alBp.material.opacity=Z.alM===2?.65+.35*Math.sin(t*6):1;
   if(Z.flags)Z.flags.forEach((g,i)=>{g.rotation.y=Math.sin(t*3+i*1.7)*.3})}
-function windUpdate(dt){const W=Z.wind;if(!W)return;const on=st!=='end'&&d>BR0-120&&d<BR1+30,m1=!Z.penDone;{const bz=$('blz');if(bz){const tg=(m1&&d>BR0-80&&d<BR1+8&&st==='play')?Math.min(1,(d-(BR0-80))/36)*.7:(!m1&&d<BR1+8&&d>BR0-80?.08:0);const k=tg.toFixed(2);if(Z.blzK!==k){Z.blzK=k;bz.style.opacity=k}}}
+function windUpdate(dt){const W=Z.wind;if(!W)return;const on=st!=='end'&&d>BR0-175&&d<BR1+30,m1=!Z.penDone;{const bz=$('blz');if(bz){const tg=(m1&&d>BR0-125&&d<BR1+8&&st==='play')?Math.min(1,(d-(BR0-125))/36)*.7:(!m1&&d<BR1+8&&d>BR0-125?.08:0);const k=tg.toFixed(2);if(Z.blzK!==k){Z.blzK=k;bz.style.opacity=k}}}
   W.a+=((on?(m1?.85:.5):0)-W.a)*Math.min(1,dt*3);W.mat.opacity=W.a;if(W.a<.02){for(const c of W.cms)c.sp.visible=false;return}
   for(let i=0;i<W.N;i++){const q=W.p[i];let tx,ty;
    if(m1){q.x-=34*q.s*dt;q.y+=Math.sin(t*3+i)*.3*dt;tx=q.len;ty=0}
    else if(q.x>6.4){q.x-=18*q.s*dt;tx=q.len;ty=0}else{q.y+=16*q.s*dt;q.x-=3*dt;tx=0;ty=-q.len*.8}
-   if(q.x<-13||q.y>12){q.x=rnd(m1?10:8,15);q.y=m1?rnd(.3,9):rnd(.3,4);q.z=rnd(BR0-22,BR1+6)}
+   if(q.x<-13||q.y>12){q.x=rnd(m1?10:8,15);q.y=m1?rnd(.3,9):rnd(.3,4);q.z=rnd(BR0-45,BR1+6)}
    const wz=-q.z;W.pos[i*6]=q.x;W.pos[i*6+1]=q.y;W.pos[i*6+2]=wz;W.pos[i*6+3]=q.x+tx;W.pos[i*6+4]=q.y+ty;W.pos[i*6+5]=wz}
   W.geo.attributes.position.needsUpdate=true;
   for(const c of W.cms){if(m1)c.x-=15*c.s*dt;else if(c.x>6.4)c.x-=10*c.s*dt;else{c.y+=7*c.s*dt;c.x-=2*dt}
@@ -1345,8 +1345,8 @@ function hillAuto(){if(st!=='play'||Z.cl===2)return;for(let i=0;i<2;i++){const q
 function tornUpdate(dt){hillAuto();alUpdate(dt);windUpdate(dt);for(const sh of sheets)for(const q of sh.pc||[]){if(q.life<=0)continue;q.life-=dt;q.v.y=Math.max(-7,q.v.y-9*dt);q.m.position.addScaledVector(q.v,dt);q.m.rotation.x+=q.w.x*dt;q.m.rotation.y+=q.w.y*dt;q.m.rotation.z+=q.w.z*dt;if(q.life<=0||q.m.position.y<0)q.m.visible=false}}
 function penUpdate(dt){if(!Z.penPk)return;
   Z.penPk.forEach((o,i)=>{if(o.g.visible){o.m.position.y=1.7+Math.sin(t*3+i)*.18;o.m.rotation.y=Math.sin(t*1.6)*.55;o.ring.scale.setScalar(1+.07*Math.sin(t*4+i))}});
-  if(st==='play'&&!Z.pen&&d>BR0-64&&d<BR0+4){for(const o of Z.penPk)if(Math.abs(d-PEND)<1.8&&Math.abs(x-o.x)<1.9){penPick();break}if(!Z.pen&&d>BR0-47)penPick()}
-  if(st==='play'&&Z.pen&&!Z.penDone&&!Z.drawOn&&d>BR0-47&&curSp<2.5)openDraw();
+  if(st==='play'&&!Z.pen&&d>BR0-110&&d<BR0+4){for(const o of Z.penPk)if(Math.abs(d-PEND)<1.8&&Math.abs(x-o.x)<1.9){penPick();break}if(!Z.pen&&d>BR0-91)penPick()}
+  if(st==='play'&&Z.pen&&!Z.penDone&&!Z.drawOn&&d>BR0-91&&curSp<2.5)openDraw();
   if(Z.drawOn){drawRender();
     if(BOT&&!Z.botDraw){Z.botDraw=1;setTimeout(()=>{if(Z.drawOn&&!Z.drawFill){const c=drawCorners();drawDone(c.concat([c[0]]))}},900)}
     if(Z.drawFill>0){Z.drawFill+=dt/.7;if(Z.drawFill>1.9){Z.drawOn=false;Z.penDone=true;Z.penBrT=.7;$('drawp').classList.remove('on');if(Z.penBr)Z.penBr.visible=true;sfx.boost&&sfx.boost();shake=.25;pop(0,.6,-(BR0+2),30,.9,.6,.2,6);say('Wood board ready','The wind goes up now. Run!',2400)}}}
@@ -1396,7 +1396,7 @@ function botThink0(dt){if(!BOT||st!=='play')return;const sp=speedAt(d);
   for(const tk of tokens)if(!tk.got&&tk.d>d-1&&tk.d-d<24){want=tk.l;if(tk.d-d<sp*.34&&tk.d-d>-1)jmp=true;break}
   if(d>DR0-40&&d<DR0+2)want=Z.badSide===0?2:0;
   if(!Z.cl&&d>MP0-45&&d<MP0)want=CLN[0];
-  if(!Z.pen&&d>BR0-64&&d<BR0-44)want=1;
+  if(!Z.pen&&d>BR0-110&&d<BR0-90)want=1;
   if(Z.lawQ<3&&d>LW[Z.lawQ]-40&&d<LW[Z.lawQ]+1)want=LWA[Z.lawQ];
   if(Z.gbM===1&&Z.gb){Z.gbW=(Z.gbW||0)+dt;if(Z.gbW>1.2&&!Z.gbPick)Z.gbPick=Z.gb[Z.gbi].side===0?-1:1}
   if(want!==null&&lane!==want&&laneCd<=0){setLane(lane+Math.sign(want-lane));laneCd=.16}
@@ -1411,7 +1411,7 @@ function update(dt){
   t+=dt;if(invul>0)invul-=dt;if(shake>0)shake-=dt;
   if(st==='play'){botThink(dt);let sp=speedAt(d);
     const sl=(baseY(d+1.2)-baseY(d-1.2))/2.4;sp*=1-clamp(sl,-.6,.6)*(sl<0?.35+.6*Z.rk:.35);sp*=1+.32*Z.rk;if(d>RAMP0-8&&d<RAMP1)sp*=1.12;if(boostT>0){boostT-=dt;sp*=boostM}
-    if(Z.abT>0||Z.brFT>0||Z.drawOn)sp=0;if(!Z.penDone&&st==='play'&&d>BR0-92&&d<BR0+2)sp=Math.min(sp,Math.max(0,(BR0-43-d)*3));sp=alSp(dt,gbSp(dt,sp));if(st==='play'&&Z.lawQ<3&&d>LW[0]-60&&d<LW[2]+6)sp=Math.min(sp,6.5);if(Z.nStar>=5&&d>SB0-4&&d<SB1+4)sp=13;if(Z.nStar<5&&d>SB0-13&&d<SB0+2)sp=Math.min(sp,Math.max(0,(SB0-6-d)*3.2));if(wallHP>0&&d>WALL_D-6)sp=Math.min(sp,Math.max(0,(WALL_D-5.6-d)*3.2));if(!alShot&&d>AL_D-16)sp=Math.min(sp,Math.max(0,(AL_D-9-d)*3.2));
+    if(Z.abT>0||Z.brFT>0||Z.drawOn)sp=0;if(!Z.penDone&&st==='play'&&d>BR0-135&&d<BR0+2)sp=Math.min(sp,Math.max(0,(BR0-87-d)*3));sp=alSp(dt,gbSp(dt,sp));if(st==='play'&&Z.lawQ<3&&d>LW[0]-60&&d<LW[2]+6)sp=Math.min(sp,6.5);if(Z.nStar>=5&&d>SB0-4&&d<SB1+4)sp=13;if(Z.nStar<5&&d>SB0-13&&d<SB0+2)sp=Math.min(sp,Math.max(0,(SB0-6-d)*3.2));if(wallHP>0&&d>WALL_D-6)sp=Math.min(sp,Math.max(0,(WALL_D-5.6-d)*3.2));if(!alShot&&d>AL_D-16)sp=Math.min(sp,Math.max(0,(AL_D-9-d)*3.2));
     if(st==='play'&&!Z.doorOk&&!Z.dPick&&d>DR0-26&&d<DR0-4){sp=0;Z.dqT=(Z.dqT||0)+dt;if(Z.dqT>.8&&!Z.dqOn){Z.dqOn=true;paused=true;$('doorQ').classList.add('on');if(BOT)setTimeout(()=>{const b=$('dqL');b&&b.click()},500)}}
     if(Z.gbHop)sp=Z.gbHop.v;const inMoon=d>=PADC[0]-26&&d<=MP2+3;if(inMoon)sp=d>SL0?17:(d>=MP0+8&&d<MP1-8?11:SPM);if(Z.cl)sp=0;curSp=sp;d+=sp*dt;const gOld=gy;gy=baseY(d)+gyDisc;if(Z.cl)climbStep(dt);else climbCatch();
     pitch=air?Math.atan2(vy,sp)*.3:Math.atan(clamp(sl,-.6,.6))*.9;
@@ -1481,7 +1481,7 @@ stage.addEventListener('pointerup',e=>{if(st!=='play'||swDone)return;const dx=e.
   if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy))setLane(lane+(dx>0?1:-1));else if(Math.abs(dx)<18&&Math.abs(dy)<18){if(gunOn)fire()}});
 addEventListener('keydown',e=>{if(st!=='play')return;if(e.key==='ArrowLeft')setLane(lane-1);if(e.key==='ArrowRight')setLane(lane+1);if(e.key==='ArrowUp'){jump();e.preventDefault()}if(e.key===' '){if(gunOn)fire();else jump();e.preventDefault()}});
 ['pointerdown','pointerup'].forEach(ev=>$('fire').addEventListener(ev,e=>e.stopPropagation()));$('fire').addEventListener('pointerdown',()=>fire());['pointerdown','pointerup'].forEach(ev=>$('jumpb').addEventListener(ev,e=>e.stopPropagation()));$('jumpb').addEventListener('pointerdown',()=>jump());
-const STG=[['Icons',0],['Text',TYP[0]-14],['Cards',CD[0]-26],['Site map',LAKE_START-12],['A/B test',AB0-4],['Journey',HILL0-16],['Palette',PAL0-6],['Persona',PERSONA-6],['Pen tool',BR0-84],['Insights',RAMP0-24],['Accessible',SB0-48],['Doors',DR0-34],['Sticky notes',PADC[0]-26],['Buttons',MP1-16],['Law test',LW[0]-34],['Glass bridge',GB[0]-30],['Colours',COL0-3],['Hi-fi UI',GUN0-6],['Prototype',PROTO0-14],['Auto layout',ALS-34]];
+const STG=[['Icons',0],['Text',TYP[0]-14],['Cards',CD[0]-26],['Site map',LAKE_START-12],['A/B test',AB0-4],['Journey',HILL0-16],['Palette',PAL0-6],['Persona',PERSONA-6],['Pen tool',BR0-128],['Insights',RAMP0-24],['Accessible',SB0-48],['Doors',DR0-34],['Sticky notes',PADC[0]-26],['Buttons',MP1-16],['Law test',LW[0]-34],['Glass bridge',GB[0]-30],['Colours',COL0-3],['Hi-fi UI',GUN0-6],['Prototype',PROTO0-14],['Auto layout',ALS-34]];
 let paused=false;
 function startAt(dd){Z.lf=[dd>HILL0+LIPS[0]+1,dd>HILL0+LIPS[1]+1];Z.hfl0=dd>HILL0+LIPS[0]-3;Z.hfl1=dd>HILL0+LIPS[1]-3;Z.liftDone=true;if(Z.ut)Z.ut.forEach(u=>{if(u.d<dd){u.got=true;u.note.visible=false}});paused=false;$('stgPanel').classList.add('hide');start();if(!dd)return;d=dd;penFast(dd);alReset(dd);if(dd>ALS&&dd<AP1-2)d=ALS-26;Z.gbi=dd>GBE?3:0;Z.gbM=dd>GBE?5:0;Z.gbHop=null;Z.gbPick=0;Z.gbReady=-1;Z.gbStand=false;Z.gbFalling=false;Z.gbShown=-1;Z.lawReady=-1;Z.lawQ=LW.filter(g=>g<dd).length;Z.lawShown=-1;$('lawQ').classList.remove('on','two','stop');lane=1;x=0;y=0;bannerShown=dd>LAKE_START-12;abShown=dd>AB0;caveDone=dd>CAVE0+11;Z.sk=dd;Z.doorOk=dd>DR0;Z.night=dd>DR0+1&&dd<MP2+10;if(Z.night){setPal(6,true);Z.nOp=1}else Z.nOp=0;Z.pad=PADC.map(c=>c<dd);Z.dn=DC.map(c=>c<dd);Z.cl=0;Z.cmtOn=false;$('cmt').classList.remove('on','res');Z.moonSaid=dd>MP0+2;SBC.forEach((c,i)=>{if(c<dd){Z.bal[i].popped=true;Z.bal[i].g.visible=false;starOn(i,true)}});
   DISCS.forEach(o=>{o.hit=o.d<dd;o.ln=o.d<dd});TYPB.forEach(o=>{o.hit=o.d<dd});Z.palB=dd>PAL0;Z.colB=dd>COL0-14;if(dd>PERSONA){Z.snow.forEach(o=>{if(o.d<dd){o.alive=false;o.m.visible=false}})}Z.em.forEach(o=>{if(o.d<dd){o.got=true;o.m.visible=false}});tokens.forEach(o=>{if(o.d<dd){o.got=true;o.m.visible=false}});sheets.forEach(o=>{if(o.d<dd){o.broken=true;o.m.visible=false}});flown=dd>RAMP1;
@@ -1568,7 +1568,7 @@ function extraInit(){
    {const N=420,geo=new T.BufferGeometry(),pos=new Float32Array(N*6).fill(-999);geo.setAttribute('position',new T.BufferAttribute(pos,3));
     const mat=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,fog:false}),ls=new T.LineSegments(geo,mat);ls.frustumCulled=false;ls.renderOrder=6;scene.add(ls);
     const cms=[];
-    Z.wind={cms,N,pos,geo,mat,a:0,p:Array.from({length:N},()=>({x:rnd(-12,14),y:rnd(.3,9),z:rnd(BR0-22,BR1+6),s:rnd(.8,1.3),len:rnd(3,7)}))}}
+    Z.wind={cms,N,pos,geo,mat,a:0,p:Array.from({length:N},()=>({x:rnd(-12,14),y:rnd(.3,9),z:rnd(BR0-45,BR1+6),s:rnd(.8,1.3),len:rnd(3,7)}))}}
    groundLabel('Pen tool',8,3.2,0,BR0-44)}
   // ---- loading lift: stand on a vertical loading bar while it fills ----
   {const LD=LIFT0+9,LH=12,lt=canvasTex(256,128,()=>{}),drawL=p=>{const c=lt.image.getContext('2d');c.clearRect(0,0,256,128);c.fillStyle='#0f2a4a';c.beginPath();c.roundRect(6,14,244,100,30);c.fill();c.fillStyle='#fff';c.font="800 62px Inter,sans-serif";c.textAlign='center';c.textBaseline='middle';c.fillText(p+'%',128,66);lt.needsUpdate=true};
