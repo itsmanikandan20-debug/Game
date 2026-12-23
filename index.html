@@ -238,7 +238,7 @@ function building(side,bx,bz,w,h,dp,col){const g=new T.BoxGeometry(w,h,dp),uv=g.
 
 // trees + snow mounds (instanced)
 {const tm=[[],[],[],[]];const put=(px,pz,s)=>{tm[0].push(mat4(px,.5*s,pz,s,s,s));tm[1].push(mat4(px,2*s,pz,s,s,s));tm[2].push(mat4(px,3.2*s,pz,s,s,s));tm[3].push(mat4(px,3.76*s,pz,s*1.05,s*1.05,s*1.05))};
- for(let q=6;q<GOAL+90;q+=rnd(9,15))for(const sx of[-1,1]){if(Math.random()<.45||(q>LAKE_START-12&&q<AB0+8)||(q>CAVE0-6&&q<CEND+8)||(q>BR0-4&&q<BR1+4)||(q>SB0-6&&q<SB1+6)||(q>DR0-6&&q<MP2+6))continue;put(sx*(q<LAKE_START?rnd(9.3,10.6):rnd(13.5,20)),-q,rnd(1.2,2))}
+ for(let q=6;q<GOAL+90;q+=rnd(9,15))for(const sx of[-1,1]){if(Math.random()<.45||(q>LAKE_START-12&&q<CAVE0)||(q>CAVE0-6&&q<CEND+8)||(q>BR0-4&&q<BR1+4)||(q>SB0-6&&q<SB1+6)||(q>DR0-6&&q<MP2+6))continue;put(sx*(q<LAKE_START?rnd(9.3,10.6):rnd(13.5,20)),-q,rnd(1.2,2))}
  inst(new T.CylinderGeometry(.16,.24,1,6),toon(0xc98a3a),tm[0],.04);
  inst(new T.ConeGeometry(1.4,2.4,8),toon(C.green),tm[1],.05);
  inst(new T.ConeGeometry(1,2,8),toon(C.green),tm[2],.05);
@@ -627,9 +627,9 @@ function animIcons(dt){for(const ic of icons){if(ic.fly>0){ic.fly-=dt;ic.vy-=24*
 
 // ---------- frozen lake ----------
 const lakeGroup=new T.Group();scene.add(lakeGroup);let segs=[],caveG=null;
-const water=new T.Mesh(new T.PlaneGeometry(520,LAKE_END-LAKE_START+6),new T.ShaderMaterial({fog:true,uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{time:{value:0}}]),
+const water=new T.Mesh(new T.PlaneGeometry(520,LAKE_END-LAKE_START+6),new T.ShaderMaterial({fog:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{time:{value:0}}]),
   vertexShader:'#include <common>\n#include <fog_pars_vertex>\nvarying vec3 vW;void main(){vec4 wp=modelMatrix*vec4(position,1.);vW=wp.xyz;vec4 mvPosition=viewMatrix*wp;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}',
-  fragmentShader:'#include <common>\n#include <fog_pars_fragment>\nvarying vec3 vW;uniform float time;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nvoid main(){vec2 p=vW.xz;vec3 col=mix(vec3(.05,.42,.55),vec3(.14,.62,.72),.5+.5*sin(p.x*.6+time*1.2)*sin(p.y*.5-time*1.6));\nfloat w=sin(p.x*1.3+p.y*.7+time*3.+sin(p.y*.8)*2.);col=mix(col,vec3(.02,.02,.02),smoothstep(.96,1.,w)*.55);\nvec2 g=p*1.1,id=floor(g),f=fract(g)-.5;float r=h(id);float ph=fract(time*(.35+r*.5)+r*7.);vec2 off=(vec2(h(id+3.1),h(id+7.7))-.5)*.5;float dd=length(f-off);float rad=.05+ph*.28;\nfloat ring=smoothstep(.045,.0,abs(dd-rad))*(1.-ph);float fill=smoothstep(rad,rad-.04,dd)*(1.-ph)*.4;float on=step(.4,r);col=mix(col,vec3(.95,1.,1.),fill*on);col=mix(col,vec3(.02,.02,.02),ring*on);\ngl_FragColor=vec4(col,1.);\n#include <colorspace_fragment>\n#include <fog_fragment>\n}'}));
+  fragmentShader:'#include <common>\n#include <fog_pars_fragment>\nvarying vec3 vW;uniform float time;\nfloat h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nvoid main(){vec2 p=vW.xz;float t=time;\nfloat w1=sin(p.x*.5+t*.8+sin(p.y*.32+t*.4)*1.7);float w2=sin(p.y*.62-t*1.0+sin(p.x*.45-t*.3)*1.5);\nfloat dp=.5+.25*(w1+w2);\nvec3 deep=vec3(.0,.12,.34),shal=vec3(.03,.48,.78);vec3 col=mix(deep,shal,dp);\nfloat c1=abs(sin(p.x*1.5+t*.7+sin(p.y*1.2+t*.55)*1.6));float c2=abs(sin(p.y*1.7-t*.65+sin(p.x*1.05-t*.5)*1.6));\nfloat ca=smoothstep(.11,.0,c1)+smoothstep(.11,.0,c2);col+=vec3(.55,.95,1.)*ca*.2*(.4+dp);\nvec2 g=p*2.1,id=floor(g),f=fract(g)-.5;float r=h(id);float tw=pow(max(0.,sin(t*(1.4+r*2.4)+r*40.)),14.);\nfloat sp=smoothstep(.13,.0,length(f-(vec2(h(id+3.1),h(id+7.7))-.5)*.55))*tw*step(.5,r);col+=vec3(.95,1.,1.)*sp*.9;\nvec3 V=normalize(cameraPosition-vW);float fr=pow(1.-clamp(V.y,0.,1.),4.);col=mix(col,vec3(.6,.85,1.),fr*.16);\ngl_FragColor=vec4(col,1.);\n#include <colorspace_fragment>\n#include <fog_fragment>\n}'}));
 water.rotation.x=-Math.PI/2;water.position.set(0,-.6,-(LAKE_START+LAKE_END)/2);scene.add(water);
 const steamTex=canvasTex(64,64,c=>{const g=c.createRadialGradient(32,32,4,32,32,30);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.7,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,64,64)});
 const labTex={};
@@ -968,7 +968,7 @@ function zonesInit(){
    for(const sd of[-1,1])for(let cI=0;cI<3;cI++)for(let q=COL0+1;q<COL1-1;q+=1.6){if(Math.random()<.55)continue;const b=M(new T.BoxGeometry(1.45,1.45,1.45),Z.pix[Math.floor(Math.random()*4)],.035,scene);const bx=sd*(8.2+cI*1.6);b.position.set(bx,.72,-q);pixBoxes.push({b,ph:rnd(0,6),amp:rnd(.5,1.2)})}
    {const wt=canvasTex(256,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#35bdf0');g.addColorStop(1,'#1f8fd2');c.fillStyle=g;c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=4;c.lineCap='round';for(let k=0;k<26;k++){const x0=Math.random()*w,y0=Math.random()*h;c.beginPath();c.moveTo(x0-26,y0);c.quadraticCurveTo(x0-13,y0-8,x0,y0);c.quadraticCurveTo(x0+13,y0+8,x0+26,y0);c.stroke()}});
     wt.wrapS=wt.wrapT=T.RepeatWrapping;const WL=COL1-COL0;wt.repeat.set(6.5,WL/4);
-    const cwm=new T.Mesh(new T.PlaneGeometry(26,WL),new T.MeshBasicMaterial({map:wt,polygonOffset:true,polygonOffsetFactor:-1}));cwm.rotation.x=-Math.PI/2;cwm.position.set(0,.015,-(COL0+COL1)/2);scene.add(cwm);Z.colWater=wt}
+    const cwm=new T.Mesh(new T.PlaneGeometry(26,WL),water.material);cwm.rotation.x=-Math.PI/2;cwm.position.set(0,.015,-(COL0+COL1)/2);scene.add(cwm);Z.colWater=wt}
    groundLabel('Colour path',8,3.2,0,COL0-5)
    drawPicker(.098);Z.lastDraw=.098}
   // hi-fi UI wall + gun
@@ -1449,7 +1449,6 @@ function update(dt){
     if(st==='play'){for(const ic of icons){if(ic.hit||invul>0)continue;if(Math.abs(ic.d-d)<.85&&Math.abs(ic.x-x)<ic.s/2+.6&&y<ic.h-.1){hitIcon(ic);break}}}
     if(st==='play'&&d>LAKE_START-55&&!bannerShown){bannerShown=true;say('Site map','Jump to any ice page',3000)}
     if(BOT&&st==='play'&&d>CAVE0-9&&d<CAVE0&&lane===1&&!air){setLane(2)}
-    if(st==='play'&&d>CEND+2.6&&d<CEND+8&&lane!==1)lane=1;
     if(st==='play'&&lane===1&&d>CAVE0-1.2&&d<CAVE0+11){shake=.5;sfx.hit&&sfx.hit();flashScr('#f0563d');say('You hit the wall','The middle is a wall. Go back and pick A or B',2600);for(let i=0;i<20;i++)emit(x+rnd(-1,1),1,-d+rnd(0,1),rnd(-3,3),rnd(2,6),rnd(1,4),.7,.8,.9,1);d=AB0-4;lane=1;x=0;y=0;vy=0;air=false;invul=.6;tracks.forEach(m=>m.visible=false)}
     if(st==='play'&&!caveDone&&!Z.abT&&d>=CAVE0+4&&d<CAVE0+11){if(x<0){Z.abT=2;flashScr('#9fb3d6');shake=.7;sfx.hit&&sfx.hit();say('Path closed!','Stones block version A. Go back and pick B',3000);Z.abRocks.forEach((o,i)=>{o.x=-5.6+(i%5)*1.2+rnd(-.2,.2);o.z=-(d+5.6+(i>4?1.9:0));o.y=11+i*1.2;o.vy=0;o.done=false;o.m.visible=true;o.m.rotation.set(rnd(0,6),rnd(0,6),0)})}else{caveDone=true;sfx.splash&&0;say('Version B wins!','18% convert. Keep going',2400);for(let i=0;i<30;i++)emit(x+rnd(-1,1),1.5,-d,rnd(-4,4),rnd(3,8),rnd(-2,2),.9,1,.8,.3)}}
     if(Z.abT>0){Z.abT-=dt;if(Z.abT<=0){Z.abT=0;Z.abRocks.forEach(o=>o.m.visible=false);d=AB0-4;lane=1;x=0;y=0;vy=0;air=false;tracks.forEach(m=>m.visible=false);invul=.6}}
@@ -1745,7 +1744,7 @@ function extraInit(){
    const fb=new T.Mesh(new T.PlaneGeometry(14,GBE-GBA),new T.MeshBasicMaterial({color:0x2a6aff,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.12}));fb.rotation.x=-Math.PI/2;fb.position.set(0,-18.5,-(GBA+GBE)/2);scene.add(fb);
 
    {const wt2=canvasTex(256,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2fb6e8');g.addColorStop(1,'#1b86c9');c.fillStyle=g;c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=4;c.lineCap='round';for(let k=0;k<22;k++){const x0=Math.random()*w,y0=Math.random()*h;c.beginPath();c.moveTo(x0-26,y0);c.quadraticCurveTo(x0-13,y0-8,x0,y0);c.quadraticCurveTo(x0+13,y0+8,x0+26,y0);c.stroke()}});
-    wt2.wrapS=wt2.wrapT=T.RepeatWrapping;wt2.repeat.set(4,(APN-AP0)/4);const w2=new T.Mesh(new T.PlaneGeometry(15.6,APN-AP0),new T.MeshBasicMaterial({map:wt2}));w2.rotation.x=-Math.PI/2;w2.position.set(0,-1.0,-(AP0+APN)/2);scene.add(w2);Z.alWater=wt2}
+    wt2.wrapS=wt2.wrapT=T.RepeatWrapping;wt2.repeat.set(4,(APN-AP0)/4);const w2=new T.Mesh(new T.PlaneGeometry(15.6,APN-AP0),water.material);w2.rotation.x=-Math.PI/2;w2.position.set(0,-1.0,-(AP0+APN)/2);scene.add(w2);Z.alWater=wt2}
    GB.forEach((G,i)=>{
      const o={pg:[],ic:[],side:0,brk:[0,0]};
      for(let k=0;k<2;k++){const pg=new T.Group();pg.position.set(GBX[k],.05,-G);scene.add(pg);
