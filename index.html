@@ -109,7 +109,7 @@ const T=THREE,$=id=>document.getElementById(id);
 T.MeshToonMaterial=function(p){p=Object.assign({},p);delete p.gradientMap;p.roughness=p.roughness??.72;p.metalness=0;return new T.MeshStandardMaterial(p)};
 const INK=0x152642,LANES=[-3.2,0,3.2],LAKE_START=228,LAKE_END=310,AB0=316,AB1=383,CAVE0=334,CH0=347,CH1=374,CEND=377,LIFT0=417,LIFT1=451,UT0=803,UT1=875,SB0=1135,SB1=1202,DR0=1260,HILL0=491,HILL1=609,PAL0=649,PAL1=685,PERSONA=725,INS0=0,INS1=0,COMP0=-999,COMP1=-999,BR0=915,BR1=947,RAMP0=987,RAMP1=1003,COL0=1810,COL1=1854,GUN0=1894,WALL_D=1934,PROTO0=1974,PROTO1=2026,TEXT0=2066,AL_D=2118,GOAL=2178,TYP=[146,162,178],CD=[190,214],CSILL=1.3,CWT=7.0,CWH=9.2,GRAV=38,JV=14.5,AIR=2*JV/GRAV;
 const speedAt=q=>13+Math.min(1,q/GOAL)*7;
-const AP0=2100,AP1=2136,ALS=2078,ALB=5.5,APN=AP1+ALB+.2;
+const AP0=2078,AP1=2136,ALS=2056,ALB=5.5,APN=AP1+ALB+.2;
 const PADJ=17,PADV=[21,21,21,21],PADH=[3,7,11,15],SPM=16,MH=19,PADC=[],PADL=6;let MP0=0;{let p=DR0+40;for(let k=0;k<4;k++){PADC.push(p);const h1=k<3?PADH[k+1]:MH,v=PADV[k],a=GRAV/2,tt=(v+Math.sqrt(v*v-4*a*(h1-PADH[k])))/(2*a);if(k<3)p+=SPM*tt;else MP0=p+SPM*tt-8}MP0=DR0+62}
 const MP1=MP0+56,DH=[15,11,7,3],DV=12,DC=[];let SL0=0,SL1=0,MP2=0;{let p=MP1+7.4;for(let k=0;k<4;k++){DC.push(p);const h1=k<3?DH[k+1]:0,a=GRAV/2,tt=(DV+Math.sqrt(DV*DV+4*a*(DH[k]-h1)))/(2*a);p+=SPM*tt}SL0=p-3;SL1=p+20;MP2=SL1+8}
 const CLN=[0,2,0,2],CLY=[2.1,6.1,10.1,14.1],CLW=MP0-2.4;
@@ -1324,7 +1324,7 @@ function alSp(dt,sp){if(st!=='play')return sp;const bc0=AP0-ALB/2-.3;
   if(Z.alM===0){if(d>ALS-26&&d<ALS)sp=Math.min(sp,Math.max(2.5,(ALS-d)*1.5));if(d>=ALS-.6&&d<ALS+8){Z.alM=1;d=ALS-.6;alOpen();return 0}return sp}
   if(Z.alM===1)return 0;
   if(Z.alM===2){if(d>=bc0-.05){Z.alM=3;Z.alT=0;Z.alBz=bc0;d=bc0;infoSet('');say('Stand still','The ice block takes you across',2600);sfx.boost&&sfx.boost();return 0}return Math.min(sp,Math.max(2.5,(bc0-d)*2.2))}
-  if(Z.alM===3){Z.alT+=dt;const u=Math.min(1,Z.alT/4.8),e=u*u*(3-2*u),bc1=APN-ALB/2-.1;Z.alBz=bc0+(bc1-bc0)*e;d=Z.alBz;
+  if(Z.alM===3){Z.alT+=dt;const u=Math.min(1,Z.alT/7.4),e=u*u*(3-2*u),bc1=APN-ALB/2-.1;Z.alBz=bc0+(bc1-bc0)*e;d=Z.alBz;
     if(u>=1){Z.alM=4;sfx.coin&&sfx.coin();flashScr('#5fd38a');shake=.2;say('Joined!','Run to the finish flag',2400);startFreeze()}return 0}
   return sp}
 function alUpdate(dt){const b=Z.alBlock;if(!b)return;b.position.z=-Z.alBz;
