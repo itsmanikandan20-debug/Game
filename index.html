@@ -964,7 +964,7 @@ function zonesInit(){
    Z.pix=[0,1,2,3].map(()=>new T.MeshToonMaterial({color:0xe89623,gradientMap:grad}));Z.pix[3].color.setHex(0xf5f5f5);
    for(const sd of[-1,1])for(let cI=0;cI<3;cI++)for(let q=COL0+1;q<COL1-1;q+=1.6){if(Math.random()<.55)continue;const b=M(new T.BoxGeometry(1.45,1.45,1.45),Z.pix[Math.floor(Math.random()*4)],.035,scene);const bx=sd*(8.2+cI*1.6);b.position.set(bx,.72,-q);pixBoxes.push({b,ph:rnd(0,6),amp:rnd(.5,1.2)})}
    {const wt=canvasTex(256,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#35bdf0');g.addColorStop(1,'#1f8fd2');c.fillStyle=g;c.fillRect(0,0,w,h);c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=4;c.lineCap='round';for(let k=0;k<26;k++){const x0=Math.random()*w,y0=Math.random()*h;c.beginPath();c.moveTo(x0-26,y0);c.quadraticCurveTo(x0-13,y0-8,x0,y0);c.quadraticCurveTo(x0+13,y0+8,x0+26,y0);c.stroke()}});
-    wt.wrapS=wt.wrapT=T.RepeatWrapping;const WL=COL1-COL0+20;wt.repeat.set(6.5,WL/4);
+    wt.wrapS=wt.wrapT=T.RepeatWrapping;const WL=COL1-COL0;wt.repeat.set(6.5,WL/4);
     const cwm=new T.Mesh(new T.PlaneGeometry(26,WL),new T.MeshBasicMaterial({map:wt,polygonOffset:true,polygonOffsetFactor:-1}));cwm.rotation.x=-Math.PI/2;cwm.position.set(0,.015,-(COL0+COL1)/2);scene.add(cwm);Z.colWater=wt}
    groundLabel('Colour path',8,3.2,0,COL0-5)
    drawPicker(.098);Z.lastDraw=.098}
@@ -1142,7 +1142,7 @@ function zonesUpdate(dt){
       if(o.hit&&o.m.rotation.x>-1.2){o.m.rotation.x-=dt*4;o.m.position.y=Math.max(.2,o.m.position.y-dt*1.5)}}
     if(st==='play')for(const b of BTN){if(d<b.d-4)b.pl=false;else if(!b.pl&&d>=b.d){b.pl=true;sfx.coin&&sfx.coin();pop(x,.5,-b.d,8,1,1,1,3)}}
     if(st==='play'&&Z.palB&&d<PERSONA+10+8*6.5+6){boostT=Math.max(boostT,.3);boostM=2.2}
-    if(st==='play'&&d>=COL0-14&&d<COL1+14){if(!Z.colB){Z.colB=true;boostT=2.5;boostM=2.6;sfx.boost&&sfx.boost();flashScr('#ffc83d');shake=.25;const el=$('boost');el.querySelector('b').textContent='Speed +160%';el.classList.add('on')}boostT=Math.max(boostT,.3);boostM=2.6}     if(!Z.palB&&d>=PAL0){Z.palB=true;boostT=2.5;boostM=2.5;sfx.boost&&sfx.boost();flashScr('#6b83f5');shake=.3;pop(x,1,-d,30,.3,.4,.9,6);const el=$('boost');el.querySelector('b').textContent='Speed +150%';el.classList.add('on')}
+     if(!Z.palB&&d>=PAL0){Z.palB=true;boostT=2.5;boostM=2.5;sfx.boost&&sfx.boost();flashScr('#6b83f5');shake=.3;pop(x,1,-d,30,.3,.4,.9,6);const el=$('boost');el.querySelector('b').textContent='Speed +150%';el.classList.add('on')}
     // emoji pickups on the journey mountain
     for(const e of Z.em){if(!e.got&&Math.abs(d-e.d)<2.6&&Math.abs(x-e.x)<3.5&&(!e.fy||Math.abs(y+gy+1.1-e.fy)<2.8)){e.got=true;e.m.visible=false;sfx.coin&&sfx.coin();{const fk=(STAGES.find(q=>q[0]===e.n)||[])[2];const rk={1:'laugh',2:'laugh',5:'laugh',6:'laugh',7:'laugh',3:'sad',4:'cry',8:'sad'}[fk];if(rk)react(rk)}pop(e.x,gy+2,-e.d,18,1,.85,.25,4);say(e.n,e.sub+'  ('+Z.em.filter(o=>o.got).length+'/'+Z.em.length+')',1800)}}
     // discs
