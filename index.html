@@ -538,7 +538,12 @@ if(Z.mt>0){Z.mt-=dt;S.body.position.y+=Math.sin(Math.PI*Math.max(0,Math.min(1,1-
    const bp=air&&!flyC?Math.max(-.5,Math.min(.6,Math.atan2(vy,Math.max(6,curSp))*.75))+Math.exp(-airT*10)*.35:(flyC?Math.max(-.4,Math.min(.5,Math.atan2(vy,curSp)*.6)):0);
    const rock=landT<.6?Math.exp(-8*landT)*Math.cos(20*landT)*.14:0;
    Z.bp=(Z.bp||0)+(bp+rock-(Z.bp||0))*Math.min(1,dt*(air?14:20));S.board.rotation.x=Z.bp;
-   S.board.rotation.z=(air?Math.sin(t*4)*.05:Math.sin(t*33)*.012*Math.min(1,curSp/16)+Q*.12);S.board.rotation.y=-Q*.28+(Z.mt>0?Z.mt/.7*1.4:0)}
+   const tr=air&&!flyC&&!Z.liftPose?sm(.1,.8,u):0,tk=Z.tk||0;
+   S.board.rotation.z=(air?Math.sin(t*4)*.05:Math.sin(t*33)*.012*Math.min(1,curSp/16)+Q*.12)+(tk===0?tr*Math.PI*2:0);
+   S.board.rotation.y=-Q*.28+(Z.mt>0?Z.mt/.7*1.4:0)+(tk===1?tr*Math.PI*2:0);
+   S.board.position.y=air?.22*Math.sin(Math.PI*tr):0;
+   if(air&&!flyC&&tk===1){const g=sm(.1,.32,u)*(1-sm(.72,.92,u));S.armF.rotation.z-=g*.95*k;S.armF.rotation.x+=g*.8*k;S.body.position.y-=g*.16*k;S.head.rotation.x+=g*.2*k}
+   if(tr>.04&&tr<.96&&Math.random()<dt*45)emit(x+rnd(-.8,.8),gy+y+.35,-d+rnd(-1.1,1.1),rnd(-1.2,1.2),rnd(.4,2),rnd(-1,1),rnd(.3,.5),tk?.75:1,tk?.5:.85,tk?1:.3)}
   else S.body.position.z=0;
    {const want=(st==='play'&&!air&&d>=SL0&&d<SL1)?1:0;Z.sl=(Z.sl||0)+(want-(Z.sl||0))*Math.min(1,dt*(want?7:6));if(!want&&Z.sl<.01)Z.sl=0;
     if(Z.sl>0){const k=Z.sl,L=(a,b)=>a+(b-a)*k,Q=Z.vq||0,w=Math.sin(t*5)*.04;
@@ -1177,7 +1182,7 @@ function zonesUpdate(dt){
 }
 // ---------- game flow ----------
 let airDur=AIR;
-function jump(){if(st==='play'&&Z.cl===1){climbJump();return}if(st!=='play'||air||falling||(d>=MP0&&d<SL0))return;let v=JV;if(Z.rk>.5){v=JV*(d>HILL0-4&&d<HILL1?1.4:1.15);pop(x,gy+.3,-d,14,.7,.9,1,3)}if(d>PADC[0]-28&&d<PADC[0]-2)v=PADJ;
+function jump(){if(st==='play'&&Z.cl===1){climbJump();return}if(st!=='play'||air||falling||(d>=MP0&&d<SL0))return;let v=JV;if(Z.rk>.5){v=JV*(d>HILL0-4&&d<HILL1?1.4:1.15);Z.tk=((Z.tk||0)+1)%2;pop(x,gy+.3,-d,14,.7,.9,1,3)}if(d>PADC[0]-28&&d<PADC[0]-2)v=PADJ;
   if(d>=LAKE_START-6&&d<LAKE_END+4){const sp=speedAt(d);let b=null;for(const s of segs){if(s.z0>d+.3&&(s.type==='node'||(s.type==='tile'&&Math.abs(x-LANES[s.lane])<1.7))&&(!b||s.z0<b.z0))b=s}
     if(!b){let bl=null,bd=99;for(const s of segs){if(s.type==='tile'&&s.z0>d+.3&&s.z0<d+16){const dl=Math.abs(LANES[s.lane]-x);if(s.z0<d+16&&(dl<bd-.01||(Math.abs(dl-bd)<.01&&s.z0<bl.z0))){bd=dl;bl=s}}}
       if(bl){b=bl;lane=bl.lane}}
