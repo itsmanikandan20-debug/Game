@@ -1149,7 +1149,7 @@ function scoreUI(){$('sc0').textContent=score;$('sc1').textContent=rivalScore[0]
 // ---- gun ----
 function fire(){if(!gunOn||fireCd>0||st!=='play')return;fireCd=.24;recoil=.5;sfx.shoot();idleT=0;
   const b=bullets.find(o=>!o.on);if(!b)return;const mz=Z.gun.localToWorld(new T.Vector3(0,-.9,0));let tgt=null,k=0,bk=-1;
-  if(Z.bal&&d<SB1+10){let bd=1e9;Z.bal.forEach((o,i)=>{const dz=o.c-d;if(!o.popped&&!o.inb&&dz>2&&dz<120&&dz<bd){bd=dz;bk=i}});if(bk>=0){const o=Z.bal[bk];o.inb=true;tgt=new T.Vector3(0,o.y0,-o.c);k=3}}
+  if(Z.bal&&d<SB1+10){let bd=1e9;Z.bal.forEach((o,i)=>{const dz=o.c-d;if(!o.popped&&!o.inb&&dz>2&&dz<120&&dz<bd){bd=dz;bk=i}});if(bk>=0){const o=Z.bal[bk];o.inb=true;tgt=new T.Vector3(mz.x,o.y0,-o.c);k=3}}
   if(tgt){}else if(wallHP>0&&d>WALL_D-75){const al=tiles.filter(t2=>t2.alive);const t2=al[Math.floor(Math.random()*al.length)];tgt=new T.Vector3(rnd(-5,5),rnd(1,6.8),-WALL_D);k=1}
   
   if(!tgt)tgt=new T.Vector3(mz.x,mz.y,mz.z-60);
@@ -1167,7 +1167,7 @@ function paintApply(o){const k=Math.min(1,Math.max(0,o.paintT/1.1)),e=k*k*(3-2*k
 function paintDrops(i){const o=Z.bal[i],c=o.c;Z.drops=Z.drops||[];for(let q=0;q<46;q++){const sp=new T.Sprite(new T.SpriteMaterial({map:spStar,transparent:true,blending:T.AdditiveBlending,depthWrite:false,color:q%3?0xffd23f:0xfff3b0,opacity:1,fog:false}));const sz=rnd(.5,1.1);sp.scale.set(sz,sz,1);sp.position.set(rnd(-4.6,4.6),o.y0+rnd(-.6,1.2),-c+rnd(-3.6,3.6));sp.visible=false;scene.add(sp);Z.drops.push({sp,dl:rnd(0,.55),vy:-rnd(5,9),life:0,ground:rnd(.3,.8)})}}
 function paintUpdate(dt){if(Z.stars)for(const o of Z.stars){if(o.lit&&o.paintT<1){o.paintT+=dt;paintApply(o)}}if(Z.drops&&Z.drops.length){for(let i=Z.drops.length-1;i>=0;i--){const q=Z.drops[i];if(q.dl>0){q.dl-=dt;continue}q.sp.visible=true;q.life+=dt;if(q.sp.position.y>q.ground){q.vy-=14*dt;q.sp.position.y=Math.max(q.ground,q.sp.position.y+q.vy*dt);q.sp.material.opacity=1}else{q.sp.material.opacity-=dt*2.2;if(q.sp.material.opacity<=0){scene.remove(q.sp);q.sp.material.dispose();Z.drops.splice(i,1)}}}}}
 function bulletsUpdate(dt){for(const b of bullets){if(!b.on)continue;b.m.position.addScaledVector(b.v,dt);const p=b.m.position;
-    if(b.k===3&&p.z<=-Z.bal[b.bi].c+.4){const bo=Z.bal[b.bi];b.on=false;b.m.visible=false;if(Math.abs(bo.g.position.x-p.x)<2.4)popBalloon(b.bi);else{bo.inb=false;pop(p.x,p.y,p.z,5,1,.9,.4,2)}}
+    if(b.k===3&&p.z<=-Z.bal[b.bi].c+.4){const bo=Z.bal[b.bi];b.on=false;b.m.visible=false;if(Math.abs(bo.g.position.x-p.x)<1.7)popBalloon(b.bi);else{bo.inb=false;pop(p.x,p.y,p.z,5,1,.9,.4,2)}}
     else if(b.k===1&&p.z<=-WALL_D+.4){b.on=false;b.m.visible=false;wallHit(p.x,p.y)}
     else if(b.k===2&&p.z<=-AL_D+.4){b.on=false;b.m.visible=false;pop(p.x,p.y,p.z,22,.7,.9,1,6);startFreeze()}
     else if(p.z<-d-90||p.y<0){b.on=false;b.m.visible=false}}}
