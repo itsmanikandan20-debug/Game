@@ -1771,7 +1771,8 @@ function extraInit(){
    const pos=[],col=[],rc=new T.Color(0x7d8aa6),dk=new T.Color(0x4f5a78),sn=new T.Color(0xf4f8ff),rg=c=>[c.r,c.g,c.b];
    const tri=(a,b,c,ca,cb,cc)=>{pos.push(...a,...b,...c);col.push(...ca,...cb,...cc)},q4=(a,b,c,d2,ca,cb,cc,cd)=>{tri(a,b,c,ca,cb,cc);tri(a,c,d2,ca,cc,cd)};
    for(const sx of[-1,1])for(let q=PADC[0]-14;q<SL0+10;q+=4){const h0=hp(q),h1=hp(q+4),n0=hsh(q*.37,sx+3)*1.6,n1=hsh((q+4)*.37,sx+3)*1.6,XI=5.6,XT=8,XO=9.2;
-    q4([sx*XI,0,-q],[sx*XI,0,-(q+4)],[sx*XI,h1+46,-(q+4)],[sx*XI,h0+46,-q],rg(dk),rg(dk),rg(rc),rg(rc));}
+    const mk=(zq,f)=>{const top=hp(zq)+46,yy=f*top,am=1.1+yy*.07,dv=hsh(zq*.29+sx*3.1,f*9.3+sx*5.7),sv=hsh(zq*.5+sx,f*7.1),cc=new T.Color().copy(dk).lerp(rc,Math.min(1,f*1.7)).lerp(sn,dv*.18);if(f>.2&&sv>.66)cc.lerp(sn,.7);return{p:[sx*(XI+dv*am),yy,-zq],c:rg(cc)}};
+    for(let r=0;r<10;r++){const A=mk(q,r/10),B=mk(q+4,r/10),C=mk(q+4,(r+1)/10),D=mk(q,(r+1)/10);q4(A.p,B.p,C.p,D.p,A.c,B.c,C.c,D.c)}}
    const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(pos,3));fg.setAttribute('color',new T.Float32BufferAttribute(col,3));fg.computeVertexNormals();
    const fm=new T.Mesh(fg,new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95,side:T.DoubleSide}));fm.frustumCulled=false;scene.add(fm)}
 
