@@ -112,7 +112,7 @@ const speedAt=q=>13+Math.min(1,q/GOAL)*7;
 const AP0=2078,AP1=2136,ALS=2056,ALB=5.5,APN=AP1+ALB+.2;
 const PADJ=17,PADV=[21,21,21,21],PADH=[3,7,11,15],SPM=16,MH=19,PADC=[],PADL=6;let MP0=0;{let p=DR0+40;for(let k=0;k<4;k++){PADC.push(p);const h1=k<3?PADH[k+1]:MH,v=PADV[k],a=GRAV/2,tt=(v+Math.sqrt(v*v-4*a*(h1-PADH[k])))/(2*a);if(k<3)p+=SPM*tt;else MP0=p+SPM*tt-8}MP0=DR0+62}
 const MP1=MP0+56,DH=[15,11,7,3],DV=12,DC=[];let SL0=0,SL1=0,MP2=0;{let p=MP1+7.4;for(let k=0;k<4;k++){DC.push(p);const h1=k<3?DH[k+1]:0,a=GRAV/2,tt=(DV+Math.sqrt(DV*DV+4*a*(DH[k]-h1)))/(2*a);p+=SPM*tt}SL0=p-3;SL1=p+20;MP2=SL1+8}
-const CLN=[2,2,2,2],CLY=[2.1,6.1,10.1,14.1],CLW=MP0-2.4;
+const CLN=[0,2,0,2],CLY=[2.1,6.1,10.1,14.1],CLW=MP0-2.4;
 const GBA=MP2+242,GB=[GBA+8,GBA+24,GBA+40],GBE=GBA+48,GBX=[-3.2,3.2],GBQ=[{q:'Find the real Home icon.',g:'home',b:'homeModel'},{q:'Find the real Delete icon.',g:'trash',b:'bucket'},{q:'Find the real Notification icon.',g:'bell',b:'drum'}];
 const LW=[MP2+54,MP2+116,MP2+178],LWA=[1,0,2],LWQ=[{q:'More choices make people decide slower.',o:['Fitts\'s Law','Hick\'s Law','Newton\'s 3rd Law'],a:'Hick\'s Law'},{q:'Big and near buttons are easy to tap.',o:['Fitts\'s Law','Newton\'s 1st Law','Hick\'s Law'],a:'Fitts\'s Law'},{q:'People expect your site to work like other sites.',o:['Newton\'s 2nd Law','Miller\'s Law','Jakob\'s Law'],a:'Jakob\'s Law'}];
 const BOT=/bot/.test(location.hash);
