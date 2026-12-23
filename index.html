@@ -1764,15 +1764,18 @@ function extraInit(){
      const mt=new T.MeshBasicMaterial({map:tx,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),pl=new T.Mesh(new T.PlaneGeometry(2.3,3.45),mt);pl.position.set(x0,4.6,-g+.24);scene.add(pl);
      for(const sx of[-1,1]){const p=M(new T.BoxGeometry(.28,2.7,.28),toon(0x2a2f44),.03,scene);p.position.set(x0+sx*.95,1.35,-g)}}})}
   // ---- the top: a plain snow plateau, then a gentle snow slope down (no moon, no scroll bar) ----
-  {const LEN=MP1-MP0,W2=11.8,st2=canvasTex(256,256,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#aebbd4');g.addColorStop(1,'#5f6c8a');c.fillStyle=g;c.fillRect(0,0,w,h);for(let k=0;k<9;k++){c.fillStyle='rgba(20,30,60,'+(.07+(k%3)*.04)+')';c.fillRect(0,k*30+((k*37)%11),w,8+(k%4)*3)}c.fillStyle='rgba(255,255,255,.55)';for(let k=0;k<7;k++){c.beginPath();c.moveTo(k*40+6,0);c.lineTo(k*40+22,0);c.lineTo(k*40+14+((k*13)%12),70+(k*29)%60);c.closePath();c.fill()}});
+  {const LEN=MP1-MP0,W2=11.8,st2=canvasTex(256,256,(c,w,h)=>{c.fillStyle='#8f9dbe';c.fillRect(0,0,w,h);let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;for(let k=0;k<70;k++){const x0=R()*w,y0=R()*h,lt=R()<.5;c.fillStyle=lt?'rgba(150,165,200,'+(.12+R()*.2)+')':'rgba(40,55,95,'+(.08+R()*.14)+')';c.beginPath();c.moveTo(x0,y0);for(let m=0;m<4;m++)c.lineTo(x0+(R()-.5)*90,y0+(R()-.5)*90);c.closePath();c.fill()}c.fillStyle='rgba(245,250,255,.55)';for(let k=0;k<9;k++){const x0=R()*w,y0=R()*h*.8;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+14+R()*18,y0+R()*6);c.lineTo(x0+6+R()*10,y0+10+R()*16);c.closePath();c.fill()}});
    const rock=new T.Mesh(new T.BoxGeometry(W2,MH-.5,LEN),new T.MeshStandardMaterial({map:st2,roughness:.95}));rock.position.set(0,(MH-.5)/2,-(MP0+LEN/2));scene.add(rock);recv(rock);
    const topm=new T.Mesh(new T.BoxGeometry(W2,.5,LEN),new T.MeshStandardMaterial({color:0xf2f6ff,roughness:.9}));topm.position.set(0,MH-.25,-(MP0+LEN/2));scene.add(topm);recv(topm);
    const A0=PADC[0]-10.3,hp=q=>q<A0?0:q<MP0?Math.min(MH,(q-A0)*MH/(MP0-A0)):q<MP1?MH:Math.max(0,MH*(1-(q-MP1)/(SL0-MP1+6)));
    const pos=[],col=[],rc=new T.Color(0x7d8aa6),dk=new T.Color(0x4f5a78),sn=new T.Color(0xf4f8ff),rg=c=>[c.r,c.g,c.b];
    const tri=(a,b,c,ca,cb,cc)=>{pos.push(...a,...b,...c);col.push(...ca,...cb,...cc)},q4=(a,b,c,d2,ca,cb,cc,cd)=>{tri(a,b,c,ca,cb,cc);tri(a,c,d2,ca,cc,cd)};
-   for(const sx of[-1,1])for(let q=PADC[0]-14;q<SL0+10;q+=4){const h0=hp(q),h1=hp(q+4),n0=hsh(q*.37,sx+3)*1.6,n1=hsh((q+4)*.37,sx+3)*1.6,XI=5.6,XT=8,XO=9.2;
+   for(const sx of[-1,1])for(let q=MP0;q<SL0+10;q+=4){const h0=hp(q),h1=hp(q+4),n0=hsh(q*.37,sx+3)*1.6,n1=hsh((q+4)*.37,sx+3)*1.6,XI=5.6,XT=8,XO=9.2;
     const mk=(zq,f)=>{const top=hp(zq)+46,yy=f*top,am=1.1+yy*.07,dv=hsh(zq*.29+sx*3.1,f*9.3+sx*5.7),sv=hsh(zq*.5+sx,f*7.1),cc=new T.Color().copy(dk).lerp(rc,Math.min(1,f*1.7)).lerp(sn,dv*.18);if(f>.2&&sv>.66)cc.lerp(sn,.7);const fd=Math.min(1,Math.max(0,yy-hp(zq))/5);return{p:[sx*(XI-.1+dv*am*fd),yy,-zq],c:rg(cc)}};
     for(let r=0;r<10;r++){const A=mk(q,r/10),B=mk(q+4,r/10),C=mk(q+4,(r+1)/10),D=mk(q,(r+1)/10);q4(A.p,B.p,C.p,D.p,A.c,B.c,C.c,D.c)}}
+   // one wide vertical mountain wall in front of the sticky notes (no side corridor)
+   {const NX=30,NY=10,XW=90,HW=80,zf=-MP0-.3;const mf=(i,r)=>{const xx=-XW+i*(2*XW/NX),f=r/NY,yy=f*HW,rf=Math.min(1,Math.max(0,(Math.abs(xx)-6)/8)),dv=hsh(xx*.23+1.7,f*8.1+3.3),sv=hsh(xx*.31,f*6.7+2),cc=new T.Color().copy(dk).lerp(rc,Math.min(1,f*1.7)).lerp(sn,dv*.18);if(f>.2&&sv>.66)cc.lerp(sn,.7);return{p:[xx,yy,zf+dv*5*rf*(.4+f)],c:rg(cc)}};
+    for(let i=0;i<NX;i++)for(let r=0;r<NY;r++){const A=mf(i,r),B=mf(i+1,r),C=mf(i+1,r+1),D=mf(i,r+1);q4(A.p,B.p,C.p,D.p,A.c,B.c,C.c,D.c)}}
    const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(pos,3));fg.setAttribute('color',new T.Float32BufferAttribute(col,3));fg.computeVertexNormals();
    const fm=new T.Mesh(fg,new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95,side:T.DoubleSide}));fm.frustumCulled=false;scene.add(fm)}
 
