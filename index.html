@@ -1715,7 +1715,24 @@ function extraInit(){
     const slab=new T.Mesh(new T.BoxGeometry(90,40,1.6),iceM);slab.position.set(0,8.6+20,-DR0);scene.add(slab);
     const veins=new T.Mesh(new T.PlaneGeometry(90,40),new T.MeshBasicMaterial({map:canvasTex(512,256,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=3;c.lineCap='round';for(let k=0;k<26;k++){let x0=Math.random()*w,y0=Math.random()*h;c.beginPath();c.moveTo(x0,y0);for(let j=0;j<5;j++){x0+=(Math.random()-.5)*70;y0+=(Math.random()-.4)*40;c.lineTo(x0,y0)}c.stroke()}}),transparent:true,depthWrite:false}));veins.position.set(0,8.6+20,-DR0+.82);scene.add(veins);
     const icM=new T.MeshStandardMaterial({color:0xe6f7ff,roughness:.15,emissive:0x7fd0ff,emissiveIntensity:.3});
-    for(let k=0;k<34;k++){const L=.8+Math.random()*1.9,ic=new T.Mesh(new T.ConeGeometry(.22+Math.random()*.14,L,6),icM);ic.rotation.x=Math.PI;ic.position.set(-16+k*(32/33)+Math.random()*.4,8.6-L/2,-DR0+.7);scene.add(ic)}}
+    for(let k=0;k<34;k++){const L=.8+Math.random()*1.9,ic=new T.Mesh(new T.ConeGeometry(.22+Math.random()*.14,L,6),icM);ic.rotation.x=Math.PI;ic.position.set(-16+k*(32/33)+Math.random()*.4,8.6-L/2,-DR0+.7);scene.add(ic)}
+    // a dinosaur frozen inside the big ice
+    {const dg=new T.Group(),gm=toon(0x56c271),bm=toon(0x3b9a57),pm=toon(0xf2a33a),wm=toon(0xffffff),km=toon(0x1d1a18);
+     const part=(geo,mat,px,py,pz,sx,sy,sz,rz)=>{const m=M(geo,mat,.05,dg);m.position.set(px,py,pz);m.scale.set(sx,sy,sz);if(rz)m.rotation.z=rz;return m};
+     part(new T.SphereGeometry(3,20,14),gm,0,0,0,1.55,1,1);
+     part(new T.SphereGeometry(1.5,16,12),gm,-4.1,1.7,0,1.2,1.05,1);
+     part(new T.SphereGeometry(1.65,18,14),gm,-6.1,3.2,0,1.45,1,1);
+     part(new T.ConeGeometry(1.9,8,14),gm,7.2,-.4,0,1,1,1,-Math.PI/2);
+     for(const lx of[-1.6,1.9])part(new T.CylinderGeometry(.75,.6,3.2,12),bm,lx,-3.4,.7,1,1,1);
+     for(const lx of[-1.6,1.9])part(new T.BoxGeometry(1.7,.5,1.2),bm,lx-.4,-5.1,.7,1,1,1);
+     part(new T.CylinderGeometry(.35,.3,1.9,8),bm,-3.7,-.9,1.4,1,1,1,.5);
+     for(let k=0;k<6;k++){const px=-3.2+k*1.65,py=2.9-Math.abs(k-2)*.35;part(new T.ConeGeometry(.75,1.9,4),pm,px,py+1.1,0,1,1,.55)}
+     part(new T.SphereGeometry(.42,12,10),wm,-6.9,3.7,1.35,1,1,1);part(new T.SphereGeometry(.2,10,8),km,-7.05,3.7,1.7,1,1,1);
+     // ice shell around the dino
+     const sh=new T.Mesh(new T.SphereGeometry(1,28,18),new T.MeshStandardMaterial({color:0xcff0ff,roughness:.1,transparent:true,opacity:.34,depthWrite:false,emissive:0x6fc6f2,emissiveIntensity:.25}));sh.scale.set(11.5,7.4,3.6);sh.position.set(.4,.4,.2);dg.add(sh);
+     const fm=new T.MeshStandardMaterial({color:0xe6f7ff,roughness:.15,emissive:0x7fd0ff,emissiveIntensity:.3});
+     for(let k=0;k<9;k++){const L=1.4+Math.random()*2,ic=new T.Mesh(new T.ConeGeometry(.3+Math.random()*.15,L,6),fm);ic.rotation.x=Math.PI;ic.position.set(-8+k*2+Math.random()*.5,-5.3-L/2+.8,.6);dg.add(ic)}
+     dg.scale.setScalar(1.15);dg.position.set(0,17,-DR0+1.25);scene.add(dg)}}
    const fr=(cx,col)=>{for(const sx of[-1,1]){const p=M(new T.BoxGeometry(.35,5.6,.5),toon(col),.03,scene);p.position.set(cx+sx*2.05,2.8,-DR0+.75)}const tp=M(new T.BoxGeometry(4.45,.4,.5),toon(col),.03,scene);tp.position.set(cx,5.6,-DR0+.75)};
    fr(-3.2,0x6b4ff0);fr(3.2,0x6b4ff0);
    // middle: solid wall note
