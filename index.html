@@ -553,8 +553,9 @@ if(Z.mt>0){Z.mt-=dt;S.body.position.y+=Math.sin(Math.PI*Math.max(0,Math.min(1,1-
    S.board.rotation.y=-Q*.28+(Z.mt>0?Z.mt/.7*1.4:0)+(tk===1?tr*Math.PI*2:0);
    S.board.position.y=air?.22*Math.sin(Math.PI*tr):0;
    if(air&&!flyC&&tk===1){const g=sm(.1,.32,u)*(1-sm(.72,.92,u));S.armF.rotation.z-=g*.95*k;S.armF.rotation.x+=g*.8*k;S.body.position.y-=g*.16*k;S.head.rotation.x+=g*.2*k}
-   if(air&&!flyC&&d>HILL0&&d<HILL1&&y>1.4&&Z.cl!==2){const g=sm(.04,.22,u)*(1-sm(.86,.99,u))*k;S.armF.rotation.z-=g*1.3;S.armB.rotation.z+=g*1.3;S.armF.rotation.x-=g*.35;S.armB.rotation.x-=g*.35;S.lean.rotation.x+=g*.32;S.head.rotation.x-=g*.25;S.board.rotation.x+=g*.12;
-    if(g>.2&&Math.random()<dt*70)emit(x+rnd(-.5,.5),gy+y+rnd(.2,2.4),-d+rnd(.6,1.6),rnd(-.6,.6),rnd(-.4,.8),rnd(1,3),rnd(.45,.7),Math.random()<.5?1:.55,.85,Math.random()<.5?.4:1)}
+   {const hw=(st==='play'&&!flyC&&d>HILL0&&d<HILL1&&Z.cl!==2)?1:0;Z.hf=(Z.hf||0)+(hw-(Z.hf||0))*Math.min(1,dt*5)}
+   if(Z.hf>.02&&!flyC){const g=Z.hf*k,fl=Math.sin(t*6)*.14*g;S.armF.rotation.z-=g*1.35+fl;S.armB.rotation.z+=g*1.35+fl;S.armF.rotation.x-=g*.35;S.armB.rotation.x-=g*.35;S.lean.rotation.x+=g*.32;S.head.rotation.x-=g*.25;S.board.rotation.x+=g*.12;
+    if(g>.2&&Math.random()<dt*(air?70:45))emit(x+rnd(-.5,.5),gy+y+rnd(.2,2.4),-d+rnd(.6,1.6),rnd(-.6,.6),rnd(-.4,.8),rnd(1,3),rnd(.45,.7),Math.random()<.5?1:.55,.85,Math.random()<.5?.4:1)}
    if(tr>.04&&tr<.96&&Math.random()<dt*45)emit(x+rnd(-.8,.8),gy+y+.35,-d+rnd(-1.1,1.1),rnd(-1.2,1.2),rnd(.4,2),rnd(-1,1),rnd(.3,.5),tk?.75:1,tk?.5:.85,tk?1:.3)}
   else S.body.position.z=0;
    {const want=(st==='play'&&!air&&d>=SL0&&d<SL1)?1:0;Z.sl=(Z.sl||0)+(want-(Z.sl||0))*Math.min(1,dt*(want?7:6));if(!want&&Z.sl<.01)Z.sl=0;
@@ -1267,7 +1268,7 @@ function gbCard(){const c=$('lawQ');if(st!=='play'){return}const i=Z.gbi,on=i<3&
 function gbHopTo(dest,ln,T){Z.gbHop={v:(dest-d)/T,T,t:0,dest};lane=ln;vy=GRAV*T/2;ya=gy;airT=0;airDur=T;air=true;sfx.jump();Z.gbM=Z.gbM===1?2:4}
 function gbSp(dt,sp){Z.gbPose=false;if(st!=='play'||Z.lawQ<3||Z.gbFalling)return sp;
   if(Z.gbM===0){if(d>GBA-45&&d<GBA)sp=Math.min(sp,6);if(d>=GBA-3&&d<GBA+2){Z.gbM=1;Z.gbW=0;Z.gbPick=0;d=GBA-3;sp=0}return sp}
-  if(Z.gbM===1){Z.gbPose=true;if(Z.gbPick){if(Z.gbPick===2){Z.gbPick=0;Z.gbCenter=true;gbHopTo(GB[Z.gbi],1,.85);return Z.gbHop.v}const sd=Z.gbPick<0?0:1;Z.gbPick=0;gbHopTo(GB[Z.gbi],sd===0?0:2,.85);return Z.gbHop.v}return 0}
+  if(Z.gbM===1){Z.gbPose=true;if(Z.gbPick){if(Z.gbPick===2){Z.gbPick=0;Z.gbCenter=(lane===1);gbHopTo(GB[Z.gbi],lane,.85);return Z.gbHop.v}const sd=Z.gbPick<0?0:1;Z.gbPick=0;gbHopTo(GB[Z.gbi],sd===0?0:2,.85);return Z.gbHop.v}return 0}
   if(Z.gbM===2||Z.gbM===4){const h=Z.gbHop;h.t+=dt;if(!air&&h.t>.15||h.t>=h.T+.2){d=h.dest;Z.gbHop=null;if(Z.gbM===2){Z.gbM=3;Z.gbT=0;Z.gbSd=Z.gbCenter?2:(lane===0?0:1);Z.gbCenter=false}else{Z.gbM=5;Z.gbi=3;sfx.coin&&sfx.coin();flashScr('#5fd38a');say('Bridge done!','Well done',1800)}return 0}return sp}
   if(Z.gbM===3){Z.gbPose=true;Z.gbT+=dt;const i=Z.gbi,ok=Z.gbSd===Z.gb[i].side;
     if(!ok&&Z.gbT>(Z.gbSd===2?.12:.6)){Z.gb[i].brk[Z.gbSd]=.001;Z.gbFalling=true;Z.brFT=1.15;Z.brSink=0;Z.brV=0;shake=.4;sfx.hit&&sfx.hit();flashScr('#9fd8ff');for(let k=0;k<30;k++)emit(x+rnd(-1.4,1.4),.3,-d+rnd(-1.5,1.5),rnd(-3,3),rnd(2,7),rnd(-3,3),rnd(.6,1.1),.75,.9,1)}
