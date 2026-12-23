@@ -873,7 +873,7 @@ const JB=[['E4',1],['E4',1],['E4',2],['E4',1],['E4',1],['E4',2],['E4',1],['G4',1
 const WW=[['D4',1],['G4',1],['G4',.5],['A4',.5],['G4',.5],['Fs4',.5],['E4',1],['E4',1],['E4',1],['A4',1],['A4',.5],['B4',.5],['A4',.5],['G4',.5],['Fs4',1],['D4',1],['D4',1],['B4',1],['B4',.5],['C5',.5],['B4',.5],['A4',.5],['G4',1],['E4',1],['D4',.5],['D4',.5],['E4',1],['A4',1],['Fs4',1],['G4',3]];
 function stopMusic(){clearInterval(SND.mt);SND.run=false}
 function music(){clearInterval(SND.mt);SND.run=true;let song=0,i=0,wait=0,beat=0;const BT=.27;
-  SND.mt=setInterval(()=>{if(st!=='play'&&st!=='cine'&&st!=='menu'){stopMusic();return}wait-=.06;if(wait>0)return;
+  SND.mt=setInterval(()=>{if(st!=='play'&&st!=='cine'&&st!=='menu'){stopMusic();return}if(SND.ctx&&SND.ctx.state!=='running')return;wait-=.06;if(wait>0)return;
     const L=song?WW:JB,n=L[i%L.length],f=N[n[0]],du=n[1]*BT;
     tone(f,du*1.5,'triangle',.085);tone(f*2,du*.8,'sine',.018);
     if(Math.round(beat*2)%4===0){const root=song?(beat%8<4?98:147):(beat%8<4?131:98);tone(root,BT*1.6,'sine',.11)}
@@ -882,8 +882,8 @@ function music(){clearInterval(SND.mt);SND.run=true;let song=0,i=0,wait=0,beat=0
 function sRoll(){if(!SND.rg)return;SND.rg.gain.value=(st==='play'&&SND.on&&!air&&!falling)?.035:0;if(SND.rf)SND.rf.frequency.value=250+speedAt(d)*14}
 const ICON_ON='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#152642" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#152642"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>',ICON_OFF='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#152642" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#152642"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 function muteIcon(){$('mute').innerHTML=SND.on?ICON_ON:ICON_OFF;$('mute').setAttribute('aria-label',SND.on?'Sound on':'Sound off')}
-function menuMusic(){if(st!=='menu'||!ready)return;sInit();try{SND.ctx&&SND.ctx.state==='suspended'&&SND.ctx.resume()}catch(e){}if(SND.ctx&&!SND.run)music()}
-['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,menuMusic,true));
+function menuMusic(){if(st!=='menu'||BOT0)return;sInit();try{SND.ctx&&SND.ctx.state==='suspended'&&SND.ctx.resume()}catch(e){}if(SND.ctx&&!SND.run)music()}
+['pointerdown','pointerup','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,menuMusic,true));
 $('mute').addEventListener('click',()=>{SND.on=!SND.on;muteIcon();menuMusic()});muteIcon();
 ['pointerdown','pointerup'].forEach(ev=>$('mute').addEventListener(ev,e=>e.stopPropagation()));
 
@@ -1877,7 +1877,7 @@ function extraInit(){
 
 }
 
-function boot(){zonesInit();extraInit();buildLake();buildIcons();shadowize(iconGroup);zonesReset();ready=true;$('go').disabled=false;$('go').textContent='Play';if(BOT)setTimeout(start,50)}
+function boot(){zonesInit();extraInit();buildLake();buildIcons();shadowize(iconGroup);zonesReset();ready=true;$('go').disabled=false;$('go').textContent='Play';try{menuMusic()}catch(e){}if(BOT)setTimeout(start,50)}
 const fontP=(document.fonts&&document.fonts.load)?Promise.race([document.fonts.load('800 40px Inter'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
 fontP.catch(()=>{}).then(boot);
 requestAnimationFrame(loop);
