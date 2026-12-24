@@ -874,12 +874,29 @@ const glTx={};
 function groundLabel(){return new T.Object3D()}
 function groundLabel0(s,w,h,px,pz,parent){const tex=glTx[s]||(glTx[s]=canvasTex(512,Math.round(512*h/w),(c,W,H)=>{const fs=s.length>10?62:s.length>8?72:s.length>5?90:108;c.font="800 "+fs+"px Inter,sans-serif";c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=fs*.16;c.strokeStyle='#1d1a18';c.strokeText(s,W/2,H/2+4);c.fillStyle='#ffffff';c.fillText(s,W/2,H/2+4)}));
   const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));m.rotation.x=-Math.PI/2;m.position.set(px,.025,-pz);(parent||scene).add(m);return m}
-function block(w,len,cx,z0,lab,lw,lh,col,mats){const g=M(new T.BoxGeometry(w,.7,len),mats||iceMats,.05,lakeGroup);g.position.set(cx,-.35,-(z0+len/2));
-  if(lab){if(w>10)groundLabel0(lab,8,3.4,0,z0+len*.5,lakeGroup);else groundLabel0(lab,2.8,1.4,cx,z0+len*.5,lakeGroup)}
-  if(w>10)for(let i=0;i<3;i++){const cr=new T.Mesh(new T.BoxGeometry(.07,.02,rnd(1.6,3.4)),new T.MeshBasicMaterial({color:0x7fb7d4}));cr.position.set(cx+(Math.random()-.5)*(w-1.5),.015,-(z0+len*rnd(.15,.85)));cr.rotation.y=rnd(-.5,.5);lakeGroup.add(cr)}}
+// solid ice blocks: frozen top with cracks inside, deep blue sides, snowy edge, icicles
+const solidTex=canvasTex(1024,1024,(c,w,h)=>{c.fillStyle='#a4d6f4';c.fillRect(0,0,w,h);let sd=23;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,wrap=f=>{for(const ox of[-w,0,w])for(const oy of[-h,0,h]){c.save();c.translate(ox,oy);f();c.restore()}};
+  for(let i=0;i<34;i++){const X=R()*w,Y=R()*h,r=90+R()*190,k=R();wrap(()=>{const g=c.createRadialGradient(X,Y,0,X,Y,r);g.addColorStop(0,k<.45?'rgba(58,142,208,.42)':'rgba(236,250,255,.6)');g.addColorStop(1,'rgba(200,235,255,0)');c.fillStyle=g;c.fillRect(X-r,Y-r,r*2,r*2)})}
+  c.lineCap='round';c.lineJoin='round';const crack=(X,Y,a,n,wd)=>{const P=[[X,Y]];for(let k=0;k<n;k++){a+=(R()-.5)*1.1;const l=26+R()*46;X+=Math.cos(a)*l;Y+=Math.sin(a)*l;P.push([X,Y])}const ln=(dx,dy,st,lw)=>wrap(()=>{c.strokeStyle=st;c.lineWidth=lw;c.beginPath();P.forEach((q,i)=>i?c.lineTo(q[0]+dx,q[1]+dy):c.moveTo(q[0]+dx,q[1]+dy));c.stroke()});ln(4,7,'rgba(24,92,160,.34)',wd*2.6);ln(0,0,'rgba(250,254,255,.92)',wd);if(wd>2)for(let k=1;k<P.length-1;k+=2)crack(P[k][0],P[k][1],a+(R()<.5?1:-1)*(.7+R()*.6),2+Math.floor(R()*3),wd*.5)};
+  for(let i=0;i<9;i++)crack(R()*w,R()*h,R()*6.28,5+Math.floor(R()*4),3+R()*1.6);
+  for(let i=0;i<150;i++){const X=R()*w,Y=R()*h,r=1.5+R()*5;c.strokeStyle='rgba(240,251,255,.65)';c.lineWidth=1.4;c.beginPath();c.arc(X,Y,r,0,7);c.stroke()}
+  for(let i=0;i<1500;i++){c.fillStyle='rgba(255,255,255,'+(.15+R()*.4)+')';c.fillRect(R()*w,R()*h,1+R()*2,1+R()*2)}},true);solidTex.anisotropy=8;
+const solidTopM=new T.MeshStandardMaterial({map:solidTex,color:0xc4e6ff,roughness:.3,normalMap:snowN,normalScale:new T.Vector2(.22,.22),emissive:0x1d5f93,emissiveIntensity:.42});
+const solidSideM=new T.MeshStandardMaterial({vertexColors:true,roughness:.26,emissive:0x16507f,emissiveIntensity:.32});
+function block(w,len,cx,z0,lab,lw,lh,col,mats){const zc=-(z0+len/2),tg=new T.BoxGeometry(w,.12,len),uv=tg.attributes.uv,ps=tg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,(ps.getX(i)+cx)/7.5,(ps.getZ(i)+zc)/7.5);
+  const g=new T.Mesh(tg,solidTopM);g.position.set(cx,-.06,zc);g.receiveShadow=true;lakeGroup.add(g);
+  const hi=new T.Color(0xd4f3ff),md=new T.Color(0x5db8ec),lo=new T.Color(0x0f5fa8),sn=new T.Color(0xf7fbff),sx=Math.max(4,Math.round(w/.7)),sz=Math.max(6,Math.round(len/.7)),bd=new T.BoxGeometry(w-.02,1.25,len-.02,sx,4,sz),bp=bd.attributes.position;
+  for(let i=0;i<bp.count;i++){const X=bp.getX(i),Y=bp.getY(i),Z1=bp.getZ(i),k=Math.max(0,(.5-Y)/1.12),n=(hsh(Math.round(X*3)+cx,Math.round(Z1*3)+z0)-.5)*.16*k;if(Y<.6){if(Math.abs(X)>w/2-.05)bp.setX(i,X-Math.sign(X)*(.05*k+Math.abs(n)));if(Math.abs(Z1)>len/2-.05)bp.setZ(i,Z1-Math.sign(Z1)*(.05*k+Math.abs(n)))}}
+  bd.computeVertexNormals();bd.translate(0,-.72,0);const parts=[[bd,(c,X,Y,Z1)=>{const k=Math.min(1,Math.max(0,(-.1-Y)/.75)),v=.86+.28*hsh(Math.round(X*2.2),Math.round(Z1*2.2)+z0);k<.4?c.copy(hi).lerp(md,k/.4):c.copy(md).lerp(lo,(k-.4)/.6);c.multiplyScalar(v)}]];
+  // snowy lip that shows the edge clearly
+  const lip=(L,along,ox,oz)=>{const n=Math.max(5,Math.round(L/.45)),q=new T.CylinderGeometry(.13,.13,L,7,n),p=q.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),f=.75+.55*hsh(Math.round(y*4)+z0,ox*7+oz*3+cx);p.setX(i,p.getX(i)*f);p.setZ(i,p.getZ(i)*f*.62)}if(along==='x')q.rotateZ(Math.PI/2);q.computeVertexNormals();if(along==='z')q.rotateX(Math.PI/2);else q.rotateX(Math.PI/2);if(along==='x')q.scale(1,.62,1);q.translate(ox,-.015,oz);parts.push([q,c=>c.copy(sn)])};
+  lip(w,'x',0,len/2-.05);lip(w,'x',0,-len/2+.05);lip(len,'z',w/2-.05,0);lip(len,'z',-w/2+.05,0);
+  for(let k=0,n=Math.round(w/.42);k<n;k++){if(hsh(k,z0+cx)<.3)continue;const L=.16+.4*hsh(k+3,z0),q=new T.ConeGeometry(.05+.03*hsh(k,7),L,5);q.rotateX(Math.PI);q.translate(-w/2+.2+k*.42,-.1-L/2,len/2+.03);parts.push([q,c=>c.copy(hi)])}
+  const b=new T.Mesh(paintMerge(parts),solidSideM);b.position.set(cx,0,zc);lakeGroup.add(b);
+  if(lab){if(w>10)groundLabel0(lab,8,3.4,0,z0+len*.5,lakeGroup);else groundLabel0(lab,2.8,1.4,cx,z0+len*.5,lakeGroup)}}
 function steam(s,xc,xr,n){s.steam=s.steam||[];for(let i=0;i<n;i++){const m=new T.Sprite(new T.SpriteMaterial({map:steamTex,transparent:true,depthWrite:false,opacity:0}));m.userData={bx:xc+rnd(-xr,xr),bz:-rnd(s.z0+.5,s.z1-.5),ph:Math.random()};lakeGroup.add(m);s.steam.push(m)}}
 function dashes(cx,z0,z1){for(let q=.3;q<z1-z0-.6;q+=1.1){const m=new T.Mesh(new T.BoxGeometry(.2,.03,.6),new T.MeshBasicMaterial({color:INK}));m.position.set(cx,-.57,-(z0+q+.3));lakeGroup.add(m)}}
-function buildLake(){while(lakeGroup.children.length)lakeGroup.remove(lakeGroup.children[0]);segs=[];
+function buildLake(){while(lakeGroup.children.length){const o=lakeGroup.children[0];if(o.isMesh)o.geometry.dispose();lakeGroup.remove(o)}segs=[];
   const crysM=toon(0xd9f4ff);const shard=(cx,zz)=>{const h=rnd(.7,1.4),c=M(new T.ConeGeometry(rnd(.2,.34),h,5),crysM,.03,lakeGroup);c.position.set(cx+rnd(-.2,.2),h/2,-zz);c.rotation.z=rnd(-.2,.2)};
   const BOX=[0x6a4cf0,0x66cdea,0x5cb946,0xffc83d,0xf0563d,0x2fb5a7];let ci=0;
   const node=(z0,len,lab,col)=>{segs.push({type:'node',z0,z1:z0+len,lab});block(13,len,0,z0,lab,7.4,3.7,col);};
