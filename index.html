@@ -532,7 +532,7 @@ function buildSanta(){
    const ins=new T.Mesh(new T.CircleGeometry(.62,18),new T.MeshBasicMaterial({color:0x14301a}));ins.rotation.x=-Math.PI/2;ins.position.y=.86;sack.add(ins);
    const lip=M(new T.TorusGeometry(.7,.07,8,22),toon(0x6cc656),.03,sack);lip.position.y=1.23;lip.rotation.x=Math.PI/2}
   const cord=M(new T.TorusGeometry(.62,.06,8,22),GOLD,.025,sack);cord.position.y=.88;cord.rotation.x=Math.PI/2;
-  S.frill=[-1,0,1].map(i=>{const f=M(new T.ConeGeometry(.15,.5,6),GRN,.03,sack);f.position.set(i*.34,1.36,-.42);return f});
+  S.frill=[-1,0,1].map(i=>{const f=M(new T.ConeGeometry(.15,.5,6),GRN,.03,sack);f.position.set(i*.34,1.36,-.42);f.visible=false;return f});
   const blk=new T.MeshToonMaterial({color:0x1d1a18,gradientMap:grad});
   const phone=M(new T.BoxGeometry(.44,.8,.08),[blk,blk,blk,blk,new T.MeshBasicMaterial({map:phoneTex}),blk],.03,sack);phone.position.set(-.26,1.08,.2);phone.rotation.set(-.1,0,.1);S.phone=phone;
   const web=M(new T.BoxGeometry(.82,.62,.08),[CRM,CRM,CRM,CRM,new T.MeshBasicMaterial({map:webTex}),CRM],.03,sack);web.position.set(.22,1.0,.04);web.rotation.set(-.1,0,-.1);S.web=web;
