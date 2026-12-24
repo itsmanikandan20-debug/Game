@@ -439,6 +439,7 @@ function makeBoard(glow){const g=new T.Group(),BL=toon(0x2f7fd8),CR=toon(0xf6f9f
   if(glow){const gl=new T.Mesh(new T.PlaneGeometry(1.5,2.9),new T.MeshBasicMaterial({color:0x8fe8ff,transparent:true,opacity:.3,depthWrite:false,blending:T.AdditiveBlending,map:(_glB||(_glB=canvasTex(64,64,(c,w,h)=>{const q=c.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=q;c.fillRect(0,0,64,64)})))}));gl.rotation.x=-Math.PI/2;gl.position.y=.1;g.add(gl);g.userData.glow=gl}
   return g}
 function buildSanta(){
+  const SG=(...q)=>{if(q[1])q[1]=Math.max(8,Math.round(q[1]*.6));if(q[2])q[2]=Math.max(6,Math.round(q[2]*.6));return new T.SphereGeometry(...q)};
   const sm=(c,r)=>{const m=new T.MeshStandardMaterial({color:c,roughness:r||.78,metalness:0});m.emissive=new T.Color(c).multiplyScalar(.22);return m};
   const S={},RED=sm(0xdc2a2b),CRM=sm(0xfbfbfd,.9),SKIN=sm(0xf7c4a8),BLK=sm(0x26211f),GRN=sm(0x2f8f3b),GOLD=sm(0xf4b323,.5);CRM.emissive.setRGB(.5,.5,.52);RED.emissive.multiplyScalar(1.1);
   const root=new T.Group(),lift=new T.Group(),lean=new T.Group();root.add(lift);lift.add(lean);Object.assign(S,{root,lift,lean});
@@ -448,10 +449,10 @@ function buildSanta(){
   S.legs=[];S.knees=[];
   {const SOLE=sm(0x1d1818),BOOT=sm(0x2b2425);
   for(const sx of[-1,1]){const leg=new T.Group();leg.position.set(sx*.22,.98,0);body.add(leg);
-    M(new T.SphereGeometry(.21,18,14),RED,.015,leg);
+    M(SG(.21,18,14),RED,.015,leg);
     const th=M(new T.CylinderGeometry(.21,.17,.62,18,1),RED,.015,leg);th.position.y=-.31;
     const kn=new T.Group();kn.position.y=-.62;leg.add(kn);S.knees.push(kn);
-    M(new T.SphereGeometry(.17,16,12),RED,.015,kn);
+    M(SG(.17,16,12),RED,.015,kn);
     const sn=M(new T.CylinderGeometry(.17,.15,.2,18,1),RED,.015,kn);sn.position.y=-.1;
     const cuff=M(new T.CylinderGeometry(.185,.185,.1,22,1),CRM,.012,kn);cuff.position.y=-.2;
     for(const yy of[-.15,-.25]){const rm=M(new T.TorusGeometry(.185,.06,10,24),CRM,.012,kn);rm.rotation.x=Math.PI/2;rm.position.y=yy}
@@ -461,31 +462,31 @@ function buildSanta(){
     const heel=M(new T.BoxGeometry(.3,.09,.16),SOLE,.02,kn);heel.position.set(0,-.5,.13);
     S.legs.push(leg)}}
   {const EX=y=>.95*Math.sqrt(Math.max(.001,1-((y-1.6)/.8)**2)),EZ=y=>.82*Math.sqrt(Math.max(.001,1-((y-1.6)/.8)**2));
-   const tr=M(new T.SphereGeometry(1,36,26),RED,.02,body);tr.position.y=1.6;tr.scale.set(.95,.8,.82);S.belly=tr;
+   const tr=M(SG(1,36,26),RED,.02,body);tr.position.y=1.6;tr.scale.set(.95,.8,.82);S.belly=tr;
    {const y=.95,R=EX(y)+.035,hm=M(new T.TorusGeometry(R,.1,14,40),CRM,.015,body);hm.rotation.x=Math.PI/2;hm.position.y=y;hm.scale.set(1,(EZ(y)+.035)/R,1)}
    {const y=1.38,R=EX(y)+.02,bt=M(new T.TorusGeometry(R,.065,10,40),BLK,.015,body);bt.rotation.x=Math.PI/2;bt.position.y=y;bt.scale.set(1,(EZ(y)+.02)/R,1);
     const bk=M(new T.BoxGeometry(.26,.22,.06),GOLD,.02,body);bk.position.set(0,y,-(EZ(y)+.04));
     const bh=M(new T.BoxGeometry(.14,.1,.07),BLK,.01,body);bh.position.set(0,y,-(EZ(y)+.045))}
    for(const[y0,y1]of[[1.02,1.28],[1.5,1.95]]){const pts=[];for(let i=0;i<=8;i++){const y=y0+(y1-y0)*i/8;pts.push(new T.Vector3(0,y,-(EZ(y)+.012)))}
     const tb=M(new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.05,12,false),CRM,0,body);
-    for(const yy of[y0,y1]){const e=M(new T.SphereGeometry(.062,12,10),CRM,0,body);e.scale.set(1,1,.6);e.position.set(0,yy,-(EZ(yy)+.012))}}}
+    for(const yy of[y0,y1]){const e=M(SG(.062,12,10),CRM,0,body);e.scale.set(1,1,.6);e.position.set(0,yy,-(EZ(yy)+.012))}}}
 
   const GLV=sm(0x2b2527);
   const mkArm=sx=>{const g=new T.Group();g.position.set(sx*.78,2.0,0);body.add(g);
-    M(new T.SphereGeometry(.2,18,14),RED,.015,g);
+    M(SG(.2,18,14),RED,.015,g);
     const ua=M(new T.CylinderGeometry(.2,.16,.48,18,1),RED,.015,g);ua.position.y=-.24;
     const el=new T.Group();el.position.y=-.48;g.add(el);g.elbow=el;
-    M(new T.SphereGeometry(.16,14,10),RED,.015,el);
+    M(SG(.16,14,10),RED,.015,el);
     const fa=M(new T.CylinderGeometry(.16,.145,.26,16,1),RED,.015,el);fa.position.y=-.13;
     const cf=M(new T.CylinderGeometry(.17,.17,.1,20,1),CRM,.012,el);cf.position.y=-.3;
     for(const yy of[-.25,-.35]){const rm=M(new T.TorusGeometry(.17,.065,10,22),CRM,.012,el);rm.rotation.x=Math.PI/2;rm.position.y=yy}
-    const hd=M(new T.SphereGeometry(.17,14,12),GLV,.025,el);hd.scale.set(1,1.15,.95);hd.position.y=-.5;
-    const tb=M(new T.SphereGeometry(.07,10,8),GLV,.03,el);tb.position.set(-sx*.15,-.46,-.07);
+    const hd=M(SG(.17,14,12),GLV,.025,el);hd.scale.set(1,1.15,.95);hd.position.y=-.5;
+    const tb=M(SG(.07,10,8),GLV,.03,el);tb.position.set(-sx*.15,-.46,-.07);
     return g};
   S.armF=mkArm(1);S.armB=mkArm(-1);S.elbows=[S.armF.elbow,S.armB.elbow];
   const head=new T.Group();head.position.y=2.95;head.scale.setScalar(1.5);body.add(head);S.head=head;
-  M(new T.SphereGeometry(.36,24,18),SKIN,0,head);
-  {const sph=(r,x,y,z,sx,sy,sz,mat,rz)=>{const m=M(new T.SphereGeometry(r,24,16),mat||CRM,0,head);m.scale.set(sx,sy,sz);m.position.set(x,y,z);if(rz)m.rotation.z=rz;return m};
+  M(SG(.36,24,18),SKIN,0,head);
+  {const sph=(r,x,y,z,sx,sy,sz,mat,rz)=>{const m=M(SG(r,24,16),mat||CRM,0,head);m.scale.set(sx,sy,sz);m.position.set(x,y,z);if(rz)m.rotation.z=rz;return m};
    // tapered smooth tube (for moustache): pts = centre line, rs = radius along it
    const tube=(pts,rs,mat)=>{const cv=new T.CatmullRomCurve3(pts.map(q=>new T.Vector3(...q))),N=28,R=14,pos=[],idx=[];
      const fr=cv.computeFrenetFrames(N,false);
@@ -494,13 +495,13 @@ function buildSanta(){
      for(let i=0;i<N;i++)for(let j=0;j<R;j++){const a=i*R+j,b=i*R+(j+1)%R,c=(i+1)*R+j,d=(i+1)*R+(j+1)%R;idx.push(a,c,b,b,c,d)}
      const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
      const m=M(g,mat||CRM,0,head);
-     for(const [q,r] of[[pts[0],rs[0]],[pts[pts.length-1],rs[rs.length-1]]]){const e=M(new T.SphereGeometry(r,18,12),mat||CRM,0,head);e.scale.set(1.25,.8,1);e.position.set(...q)}
+     for(const [q,r] of[[pts[0],rs[0]],[pts[pts.length-1],rs[rs.length-1]]]){const e=M(SG(r,18,12),mat||CRM,0,head);e.scale.set(1.25,.8,1);e.position.set(...q)}
      return m};
    // hair over the ears and at the nape
    sph(.34,0,-.12,.2,1.1,.5,.7);
    for(const sx of[-1,1])sph(.15,sx*.36,0,.02,.6,1.3,.9,CRM,sx*.2);
    // beard: one big smooth mass that starts at the ears, wraps the cheeks and chin and hangs forward in a soft rounded bottom
-   const bg=new T.SphereGeometry(1,40,28),bp=bg.attributes.position;
+   const bg=SG(1,40,28),bp=bg.attributes.position;
    for(let i=0;i<bp.count;i++){let x=bp.getX(i),y=bp.getY(i),z=bp.getZ(i);
      if(y<0){const k=-y,f=1-.32*Math.pow(k,1.6);x*=f;z=z*f+.12*Math.pow(k,1.5);y*=1.35;
        // three soft lobes at the bottom edge
@@ -514,20 +515,20 @@ function buildSanta(){
    // moustache: two thick swooshes that start under the nose, sweep out and curl up
    for(const sx of[-1,1])tube([[sx*.03,-.1,-.47],[sx*.15,-.15,-.5],[sx*.29,-.17,-.45],[sx*.4,-.12,-.35],[sx*.43,-.04,-.26]],[.08,.12,.11,.075,.05]);
    for(const sx of[-1,1]){
-    const ey=new T.Mesh(new T.SphereGeometry(.045,16,12),new T.MeshBasicMaterial({color:0x1a1616}));ey.scale.set(1,1.35,.6);ey.position.set(sx*.125,.075,-.335);head.add(ey);
-    const hl=new T.Mesh(new T.SphereGeometry(.015,8,6),new T.MeshBasicMaterial({color:0xffffff}));hl.position.set(sx*.125-.012,.095,-.358);head.add(hl);
+    const ey=new T.Mesh(SG(.045,16,12),new T.MeshBasicMaterial({color:0x1a1616}));ey.scale.set(1,1.35,.6);ey.position.set(sx*.125,.075,-.335);head.add(ey);
+    const hl=new T.Mesh(SG(.015,8,6),new T.MeshBasicMaterial({color:0xffffff}));hl.position.set(sx*.125-.012,.095,-.358);head.add(hl);
     sph(.07,sx*.14,.16,-.31,1.8,.55,.7,CRM,-sx*.12);
     sph(.1,sx*.22,.0,-.3,1,.7,.4,sm(0xf39a92,.9))}
    sph(.1,0,-.035,-.39,1,.95,.95,sm(0xee7f86,.6))}
-  const hg=new T.SphereGeometry(1,36,20,0,Math.PI*2,0,Math.PI*.52),hp=hg.attributes.position;
+  const hg=SG(1,36,20,0,Math.PI*2,0,Math.PI*.52),hp=hg.attributes.position;
   for(let i=0;i<hp.count;i++){let x=hp.getX(i),y=hp.getY(i),z=hp.getZ(i);if(y>0){const f=1-.28*y*y;x*=f;z*=f}hp.setXYZ(i,x,y,z)}
   hg.computeVertexNormals();
   const hat=M(hg,RED,0,head);hat.scale.set(.5,.62,.5);hat.position.set(0,.2,.06);hat.rotation.x=.26;
   const band=M(new T.TorusGeometry(.46,.135,18,40),CRM,0,head);band.position.set(0,.26,.04);band.rotation.x=Math.PI/2;
-  S.tail=Array.from({length:22},(_,i)=>.19-i*.0058).map(r=>{const m=M(new T.SphereGeometry(r,16,12),RED,0,head);return m});
-  S.pom=M(new T.SphereGeometry(.17,16,14),CRM,0,head);
+  S.tail=Array.from({length:22},(_,i)=>.19-i*.0058).map(r=>{const m=M(SG(r,16,12),RED,0,head);return m});
+  S.pom=M(SG(.17,16,14),CRM,0,head);
   const sack=new T.Group();sack.position.set(-.5,1.45,.72);sack.rotation.z=.18;sack.scale.setScalar(.8);body.add(sack);S.sack=sack;
-  const bag=M(new T.SphereGeometry(.82,16,14),GRN,.04,sack);bag.scale.set(1,1.12,.86);
+  const bag=M(SG(.82,16,14),GRN,.04,sack);bag.scale.set(1,1.12,.86);
   {const GRD=toon(0x4aa83c);GRD.side=T.DoubleSide;const col=M(new T.CylinderGeometry(.7,.56,.46,18,1,true),GRD,.04,sack);col.position.y=1.0;
    const ins=new T.Mesh(new T.CircleGeometry(.62,18),new T.MeshBasicMaterial({color:0x14301a}));ins.rotation.x=-Math.PI/2;ins.position.y=.86;sack.add(ins);
    const lip=M(new T.TorusGeometry(.7,.07,8,22),toon(0x6cc656),.03,sack);lip.position.y=1.23;lip.rotation.x=Math.PI/2}
@@ -1398,7 +1399,7 @@ function gbSp(dt,sp){Z.gbPose=false;if(st!=='play'||Z.lawQ<3||Z.gbFalling)return
   if(Z.gbM===2||Z.gbM===4){const h=Z.gbHop;h.t+=dt;if(!air&&h.t>.15||h.t>=h.T+.2){d=h.dest;Z.gbHop=null;if(Z.gbM===2){Z.gbM=3;Z.gbT=0;Z.gbSd=lane===1?2:(lane===0?0:1);Z.gbCenter=false}else{Z.gbM=5;Z.gbi=3;sfx.coin&&sfx.coin();flashScr('#5fd38a');say('Bridge done!','Well done',1800)}return 0}return sp}
   if(Z.gbM===3){Z.gbPose=true;Z.gbT+=dt;const i=Z.gbi,ok=Z.gbSd===Z.gb[i].side;
     if(!ok&&Z.gbT>(Z.gbSd===2?.12:.6)){Z.gb[i].brk[Z.gbSd]=.001;Z.gbFalling=true;Z.brFT=1.15;Z.brSink=0;Z.brV=0;Z.gbBk={d0:d,x0:x};shake=.4;sfx.hit&&sfx.hit();flashScr('#9fd8ff');for(let k=0;k<30;k++)emit(x+rnd(-1.4,1.4),.3,-d+rnd(-1.5,1.5),rnd(-3,3),rnd(2,7),rnd(-3,3),rnd(.6,1.1),.75,.9,1)}
-    else if(ok&&Z.gbT>.55){Z.gbi++;Z.gbShown=-1;sfx.coin&&sfx.coin();flashScr('#5fd38a');if(Z.gbi>=3){say('Safe glass!','One more jump',1400);gbHopTo(GBE+3.5,1,.85)}else{say('Safe glass!','Correct icon',1600);Z.gbM=1;Z.gbW=0;Z.gbPick=0}}
+    else if(ok&&Z.gbT>.55){Z.gbi++;Z.gbShown=-1;sfx.coin&&sfx.coin();flashScr('#5fd38a');if(Z.gbi>=3){say('Safe glass!','One more jump',1400);gbHopTo(GBE+3.5,lane,.85)}else{say('Safe glass!','Correct icon',1600);Z.gbM=1;Z.gbW=0;Z.gbPick=0}}
     return 0}
   return sp}
 function gbStart(){/* pick handled in tick */}
